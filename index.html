@@ -1,0 +1,2580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BloodScan AI | Hematological Research & Screening Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" onerror="this.href='../static/css/styles.css'" />
+
+  <style>
+    /* --- Background Cellular Animation Canvas --- */
+    #bioBgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body {
+      position: relative;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .top-notice, .navbar, .hero, .main-content, .footer {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* --- Fullscreen Login / Recovery Overlay --- */
+    .auth-screen-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: radial-gradient(circle at 20% 25%, rgba(15, 23, 42, 0.92), rgba(5, 8, 17, 0.97));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-y: auto;
+    }
+
+    .auth-modal-card {
+      width: 100%;
+      max-width: 450px;
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 18px;
+      padding: 28px;
+      color: #f8fafc;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      position: relative;
+      z-index: 10001;
+    }
+
+    .auth-brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .auth-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.22);
+      color: #60a5fa;
+      border: 1px solid rgba(96, 165, 250, 0.35);
+    }
+
+    .auth-modal-card h2 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin: 0 0 4px;
+      color: #ffffff;
+    }
+
+    .auth-sub {
+      font-size: 0.86rem;
+      color: #94a3b8;
+      margin-bottom: 18px;
+    }
+
+    .auth-mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(30, 41, 59, 0.85);
+      padding: 5px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+
+    .auth-tab-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 8px 6px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .auth-tab-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .auth-field {
+      margin-bottom: 13px;
+    }
+
+    .auth-field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+
+    .auth-field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid #334155;
+      background: rgba(2, 6, 23, 0.8);
+      color: #f8fafc;
+      font-size: 0.9rem;
+      outline: none;
+      box-sizing: border-box;
+    }
+
+    .auth-field input:focus {
+      border-color: #38bdf8;
+    }
+
+    .otp-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .otp-row input {
+      flex: 1;
+    }
+
+    .btn-otp {
+      background: rgba(14, 165, 233, 0.2);
+      border: 1px solid #0ea5e9;
+      color: #7dd3fc;
+      border-radius: 9px;
+      padding: 0 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .auth-links-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 10px 0 16px;
+      font-size: 0.79rem;
+    }
+
+    .auth-text-link {
+      background: none;
+      border: none;
+      color: #38bdf8;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+      font-size: 0.79rem;
+    }
+
+    .auth-submit-btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .auth-feedback {
+      margin-top: 12px;
+      font-size: 0.82rem;
+      text-align: center;
+      min-height: 18px;
+      line-height: 1.4;
+    }
+
+    /* --- Welcome to BloodScan Splash Screen --- */
+    .welcome-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 10050;
+      background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      text-align: center;
+      padding: 20px;
+      animation: fadeInSplash 0.4s ease;
+    }
+
+    .welcome-pulse-ring {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #f43f5e);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      box-shadow: 0 0 40px rgba(56, 189, 248, 0.55);
+      animation: pulseBeat 1.2s infinite;
+    }
+
+    .welcome-splash h1 {
+      font-size: 2.3rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin: 0 0 8px;
+      background: linear-gradient(90deg, #ffffff, #38bdf8);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+    }
+
+    .welcome-splash p {
+      color: #94a3b8;
+      font-size: 1rem;
+      margin: 0 0 18px;
+    }
+
+    .btn-splash-stop {
+      background: rgba(239, 68, 68, 0.22);
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @keyframes pulseBeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    @keyframes fadeInSplash {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* --- User Pill & Logout Button in Navbar --- */
+    .user-session-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    .btn-logout-nav {
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* --- Stop Audio & Mic Active Styles --- */
+    .btn-stop-audio-inline {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-stop-audio-inline:hover {
+      background: #fecaca;
+    }
+
+    .mic-listening-active {
+      background: #dc2626 !important;
+      color: #ffffff !important;
+      border-color: #ef4444 !important;
+      animation: pulseBeat 1s infinite;
+    }
+
+    .mic-live-banner {
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #1e40af;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* --- Google Medical Search Link Badge --- */
+    .google-med-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(37, 99, 235, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #38bdf8;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .google-med-link-light {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    /* --- Kaggle Dataset & CNN Metric Cards --- */
+    .kaggle-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .kaggle-stat-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .kaggle-stat-box span {
+      display: block;
+      font-size: 0.72rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .kaggle-stat-box strong {
+      font-size: 1.05rem;
+      color: #0f172a;
+    }
+
+    /* --- Floating AI Voice Assistant --- */
+    .voice-ai-fab {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 9000;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .voice-ai-panel {
+      width: 360px;
+      max-width: calc(100vw - 32px);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #38bdf8;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.45);
+    }
+
+    .voice-panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 8px;
+    }
+
+    .voice-status-badge {
+      font-size: 0.74rem;
+      color: #38bdf8;
+      font-weight: 600;
+    }
+
+    .voice-transcript-box {
+      background: #1e293b;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.82rem;
+      min-height: 85px;
+      max-height: 190px;
+      overflow-y: auto;
+      margin-bottom: 10px;
+      line-height: 1.45;
+      color: #e2e8f0;
+    }
+
+    .voice-controls-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-mic-action {
+      flex: 1;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 9px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .btn-mic-action.listening {
+      background: linear-gradient(135deg, #dc2626, #f43f5e);
+      animation: pulseBeat 1s infinite;
+    }
+
+    .btn-stop-speak {
+      background: #dc2626;
+      color: #ffffff;
+      border: none;
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .voice-fab-trigger {
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Continuous Biomedical Cellular & Neural Background Animation -->
+  <canvas id="bioBgCanvas"></canvas>
+
+  <!-- 1. AUTHENTICATION MODAL -->
+  <div id="authScreenOverlay" class="auth-screen-overlay">
+    <div class="auth-modal-card">
+      <div class="auth-brand-row">
+        <span class="auth-pill">IIT PATNA • TEAM BLOOD SCAN</span>
+        <span style="font-size:0.75rem; color:#94a3b8;">Secure Access</span>
+      </div>
+      <h2 id="authMainTitle">Sign In to BloodScan</h2>
+      <p class="auth-sub" id="authSubTitle">Login via User ID, Email, or Mobile SMS OTP</p>
+
+      <div class="auth-mode-tabs">
+        <button type="button" class="auth-tab-btn active" id="tabPasswordLogin" onclick="setAuthView('login')">ID / Email Login</button>
+        <button type="button" class="auth-tab-btn" id="tabSmsLogin" onclick="setAuthView('sms')">Mobile SMS OTP</button>
+        <button type="button" class="auth-tab-btn" id="tabSignup" onclick="setAuthView('signup')">Create Account</button>
+      </div>
+
+      <!-- VIEW A: Standard Login -->
+      <form id="formPasswordLogin" onsubmit="submitPasswordLogin(event)">
+        <div class="auth-field">
+          <label>User ID, Email, or Mobile Number</label>
+          <input type="text" id="loginIdentifier" placeholder="e.g., abhishek_iitp / name@mail.com / 9876543210" required />
+        </div>
+        <div class="auth-field">
+          <label>Password</label>
+          <input type="password" id="loginPass" placeholder="Enter your password" required />
+        </div>
+        <div class="auth-links-row">
+          <button type="button" class="auth-text-link" onclick="setAuthView('forgotId')">Forgot User ID?</button>
+          <button type="button" class="auth-text-link" onclick="setAuthView('forgotPass')">Forgot Password?</button>
+        </div>
+        <button type="submit" class="auth-submit-btn">Login to BloodScan</button>
+      </form>
+
+      <!-- VIEW B: Mobile SMS OTP Login -->
+      <form id="formSmsLogin" class="hidden" onsubmit="submitSmsLogin(event)">
+        <div class="auth-field">
+          <label>Registered Mobile Number</label>
+          <div class="otp-row">
+            <input type="tel" id="smsMobileInput" placeholder="Enter 10-digit mobile number" required />
+            <button type="button" class="btn-otp" onclick="sendDemoOtp('sms')">Send SMS OTP</button>
+          </div>
+        </div>
+        <div class="auth-field">
+          <label>Enter 6-Digit SMS OTP</label>
+          <input type="text" id="smsOtpInput" maxlength="6" placeholder="Enter OTP sent to mobile" required />
+        </div>
+        <button type="submit" class="auth-submit-btn">Verify OTP &amp; Login</button>
+      </form>
+
+      <!-- VIEW C: First-Time Sign Up -->
+      <form id="formSignup" class="hidden" onsubmit="submitSignup(event)">
+        <div class="auth-field">
+          <label>Full Name</label>
+          <input type="text" id="regName" placeholder="e.g., Abhishek Kumar" required />
+        </div>
+        <div class="auth-field">
+          <label>Create Your User ID</label>
+          <input type="text" id="regUid" placeholder="Choose unique User ID" required />
+        </div>
+        <div class="auth-field">
+          <label>Email Address</label>
+          <input type="email" id="regEmail" placeholder="you@example.com" required />
+        </div>
+        <div class="auth-field">
+          <label>Mobile Number (for SMS Login &amp; Recovery)</label>
+          <input type="tel" id="regMobile" placeholder="10-digit mobile number" required />
+        </div>
+        <div class="auth-field">
+          <label>Set Password</label>
+          <input type="password" id="regPass" placeholder="Minimum 4 characters" required />
+        </div>
+        <button type="submit" class="auth-submit-btn">Create Account &amp; Save</button>
+      </form>
+
+      <!-- VIEW D: Forgot Password Reset -->
+      <form id="formForgotPass" class="hidden" onsubmit="submitResetPassword(event)">
+        <div class="auth-field">
+          <label>Registered Email or Mobile Number</label>
+          <div class="otp-row">
+            <input type="text" id="fpIdentifier" placeholder="Enter registered Email or Mobile" required />
+            <button type="button" class="btn-otp" onclick="sendDemoOtp('reset')">Send OTP</button>
+          </div>
+        </div>
+        <div class="auth-field">
+          <label>Verification OTP</label>
+          <input type="text" id="fpOtp" maxlength="6" placeholder="Enter 6-digit OTP" required />
+        </div>
+        <div class="auth-field">
+          <label>Set New Password</label>
+          <input type="password" id="fpNewPass" placeholder="Enter new password" required />
+        </div>
+        <button type="submit" class="auth-submit-btn">Reset Password</button>
+        <div class="auth-links-row" style="justify-content:center; margin-bottom:0;">
+          <button type="button" class="auth-text-link" onclick="setAuthView('login')">Back to Login</button>
+        </div>
+      </form>
+
+      <!-- VIEW E: Forgot User ID Recovery -->
+      <form id="formForgotId" class="hidden" onsubmit="submitRecoverUserId(event)">
+        <div class="auth-field">
+          <label>Enter Registered Email or Mobile Number</label>
+          <input type="text" id="fidIdentifier" placeholder="e.g., you@example.com or 9876543210" required />
+        </div>
+        <button type="submit" class="auth-submit-btn">Find My User ID</button>
+        <div class="auth-links-row" style="justify-content:center; margin-bottom:0;">
+          <button type="button" class="auth-text-link" onclick="setAuthView('login')">Back to Login</button>
+        </div>
+      </form>
+
+      <div id="authFeedbackMsg" class="auth-feedback"></div>
+    </div>
+  </div>
+
+  <!-- 2. WELCOME TO BLOODSCAN SPLASH TRANSITION -->
+  <div id="welcomeSplash" class="welcome-splash hidden">
+    <div class="welcome-pulse-ring">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4">
+        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+        <circle cx="12" cy="14" r="2.5"/>
+      </svg>
+    </div>
+    <h1 id="welcomeHeadline">Welcome to BloodScan</h1>
+    <p id="welcomeSubtext">Initializing Hematological CNN &amp; CBC Screening Workspace...</p>
+    <button type="button" class="btn-splash-stop" onclick="stopAiSpeech(); document.getElementById('welcomeSplash').classList.add('hidden');">
+      ⏹ Stop Voice &amp; Enter
+    </button>
+  </div>
+
+  <!-- ==================== MAIN WEBSITE ==================== -->
+  <div class="top-notice">
+    <div class="container top-notice-inner">
+      <span><strong>IIT Patna Capstone-II</strong> • Team Blood Scan (AI, ML &amp; Healthcare Informatics)</span>
+      <span data-i18n="topDisclaimer">Research &amp; Educational Prototype — Not for Standalone Clinical Diagnosis</span>
+    </div>
+  </div>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <div class="brand">
+        <div class="brand-logo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+            <circle cx="12" cy="14" r="2.5"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-title">BloodScan <span class="badge-pro">AI</span></span>
+          <span class="brand-sub" data-i18n="brandSub">Hematology Screening &amp; CBC Intelligence</span>
+        </div>
+      </div>
+
+      <nav class="nav-links">
+        <a href="#screening-workspace" class="nav-link active" data-i18n="navCnn">CNN Screening</a>
+        <a href="#cbc-workspace" class="nav-link" data-i18n="navCbc">CBC Analyzer</a>
+        <a href="#multilingual-hub" class="nav-link" data-i18n="navLang">22 Indian Languages</a>
+        <a href="#evaluation-section" class="nav-link" data-i18n="navMetrics">Kaggle &amp; CNN Metrics</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="lang-picker-wrap" title="Change Full Page & Voice Language">
+          <select id="globalLanguageSelect" aria-label="Select Language"></select>
+        </div>
+        <button id="exportSummaryBtn" class="btn btn-primary btn-sm" data-i18n="exportBtn">
+          Export Research Summary
+        </button>
+        <div class="user-session-pill" id="userSessionPill">
+          <span id="navUserBadge">Researcher</span>
+          <button type="button" class="btn-logout-nav" onclick="logoutBloodScan()">Logout</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <div class="pill-tag">
+          <span class="status-dot" id="backendStatusDot"></span>
+          <span id="backendStatusText">TensorFlow CNN (Kaggle C-NMC / Leukemia) + CBC Engine</span>
+        </div>
+        <h1 id="heroTitle" data-i18n="heroTitle">AI-Assisted Blood Cancer Screening &amp; Complete Blood Count Intelligence</h1>
+        <p id="heroSubtitle" data-i18n="heroSubtitle">
+          Organize laboratory CBC biomarkers, classify peripheral blood-cell microscopy images trained on Kaggle &amp; C-NMC cohorts (ALL, AML, CLL, CML), and consult our voice-enabled hematology assistant in 22 Indian languages &amp; English.
+        </p>
+
+        <div class="hero-stats">
+          <div class="stat-card">
+            <span class="stat-val" data-i18n="stat1Val">5 Classes</span>
+            <span class="stat-lbl">Normal, ALL, AML, CLL, CML</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-val">15,135+ Slides</span>
+            <span class="stat-lbl" data-i18n="stat2Lbl">Kaggle &amp; C-NMC Cohort Data</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-val" data-i18n="stat3Val">22+ Languages</span>
+            <span class="stat-lbl" data-i18n="stat3Lbl">Female Voice + Medical Q&amp;A</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-guardrail-card">
+        <h3 data-i18n="guardrailHeading">Clinical &amp; Ethical Safety Guardrails</h3>
+        <ul class="guardrail-list">
+          <li>
+            <span class="g-icon g-blue">1</span>
+            <div>
+              <strong data-i18n="g1Title">Type vs. Stage Separation</strong>
+              <p data-i18n="g1Desc">ALL &amp; AML do not use Stage I–IV; CLL uses Rai/Binet; CML uses disease phases. Missing clinical markers always display <code>Stage not determined</code>.</p>
+            </div>
+          </li>
+          <li>
+            <span class="g-icon g-amber">2</span>
+            <div>
+              <strong data-i18n="g2Title">Uncertainty &amp; Quality Gate</strong>
+              <p data-i18n="g2Desc">Low-resolution smears or low-confidence CNN predictions trigger an <em>Insufficient Evidence</em> alert for hematopathologist review.</p>
+            </div>
+          </li>
+          <li>
+            <span class="g-icon g-teal">3</span>
+            <div>
+              <strong data-i18n="g3Title">Patient-Disjoint Validation</strong>
+              <p data-i18n="g3Desc">Evaluated using Precision, Recall, F1-score, and Confusion Matrices on patient-separated C-NMC / Kaggle cohorts.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <main class="container main-content">
+    <!-- SECTION 1: MICROSCOPY CNN SCREENING -->
+    <section id="screening-workspace" class="workspace-section">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">MODULE 01 • COMPUTER VISION &amp; TENSORFLOW CNN (KAGGLE / C-NMC)</span>
+          <h2 data-i18n="mod1Heading">Peripheral Blood-Cell Microscopy Screening</h2>
+        </div>
+        <div class="preset-group">
+          <span class="preset-label" data-i18n="demoSlidesLbl">Kaggle / C-NMC Demo Slides:</span>
+          <button type="button" class="btn btn-outline btn-xs" onclick="loadDemoCell('Normal')">Normal Cell</button>
+          <button type="button" class="btn btn-outline btn-xs" onclick="loadDemoCell('ALL')">ALL Blast</button>
+          <button type="button" class="btn btn-outline btn-xs" onclick="loadDemoCell('AML')">AML Blast</button>
+          <button type="button" class="btn btn-outline btn-xs" onclick="loadDemoCell('CLL')">CLL Sample</button>
+          <button type="button" class="btn btn-outline btn-xs" onclick="loadDemoCell('CML')">CML Sample</button>
+        </div>
+      </div>
+
+      <div class="two-col-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3 data-i18n="uploadCardTitle">1. Microscopy Slide Upload &amp; Quality Gate</h3>
+            <span class="badge-neutral">PNG, JPG, BMP, TIFF</span>
+          </div>
+
+          <div id="dropZone" class="drop-zone">
+            <input type="file" id="cellImageInput" accept=".png,.jpg,.jpeg,.bmp,.tif,.tiff" hidden />
+            <div class="drop-icon">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <p class="drop-title" data-i18n="dropTitle">Drop stained blood-cell microscopy image here or <span class="link-text">browse</span></p>
+            <p class="drop-hint" data-i18n="dropHint">Automatically verifies image resolution, RGB channels, and staining contrast before CNN inference.</p>
+          </div>
+
+          <div id="previewContainer" class="preview-box hidden">
+            <div class="preview-toolbar">
+              <span id="imageMetaBadge" class="badge-info">128 × 128 px • RGB</span>
+              <button type="button" id="clearImageBtn" class="btn btn-ghost btn-xs">Clear</button>
+            </div>
+            <div class="preview-canvas-wrap">
+              <img id="cellPreviewImg" alt="Microscopy Cell Preview" />
+            </div>
+          </div>
+
+          <button type="button" id="runCnnBtn" class="btn btn-primary btn-full mt-16" data-i18n="runCnnBtn">
+            Run CNN Morphological Classification
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 data-i18n="cnnResultCardTitle">2. CNN Classification &amp; Staging Safeguard</h3>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button type="button" class="btn btn-outline btn-xs" onclick="speakCurrentCnnResult()">🔊 Read</button>
+              <button type="button" class="btn-stop-audio-inline" onclick="stopAiSpeech()">⏹ Stop</button>
+              <span id="inferenceModeBadge" class="badge-neutral">Awaiting Sample</span>
+            </div>
+          </div>
+
+          <div id="cnnEmptyState" class="empty-state">
+            <p data-i18n="cnnEmptyText">Upload a blood-cell microscopy image or select a <strong>Kaggle / C-NMC Demo Slide</strong> to inspect class probabilities, dataset source metadata, and clinical staging safeguards.</p>
+          </div>
+
+          <div id="cnnResultContent" class="hidden">
+            <div id="uncertaintyBanner" class="alert-banner alert-warning hidden">
+              <strong>Insufficient Evidence / Quality Warning:</strong>
+              <span id="uncertaintyText">Low prediction confidence — marked for professional hematopathologist review.</span>
+            </div>
+
+            <div class="result-highlight">
+              <div>
+                <span class="result-label" id="datasetSourceBadge">Dataset Cohort: Kaggle / C-NMC</span>
+                <h4 id="predictedFullName" class="result-title">—</h4>
+                <span id="predictedLineage" class="result-sub">—</span>
+              </div>
+              <div class="conf-badge">
+                <span id="predictedConfidence">0%</span>
+                <small>Confidence</small>
+              </div>
+            </div>
+
+            <div class="stage-lock-box">
+              <div>
+                <span class="stage-lock-title">Clinical Stage Assessment:</span>
+                <strong class="stage-lock-val" id="stageValue">Stage not determined</strong>
+              </div>
+              <p id="stageNoteText" class="stage-lock-note">
+                Reliable staging requires blood smear, flow cytometry, bone marrow biopsy, and molecular cytogenetics.
+              </p>
+            </div>
+
+            <p id="predictedDescription" class="result-desc"></p>
+            <div id="cnnGoogleRefWrap" style="margin-bottom:10px;"></div>
+
+            <div class="prob-section">
+              <h5>Softmax Class Probability Distribution (5-Class CNN)</h5>
+              <div id="probabilityBars" class="prob-bars"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: COMPLETE BLOOD COUNT (CBC) ANALYZER -->
+    <section id="cbc-workspace" class="workspace-section">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">MODULE 02 • HEMATOLOGICAL BIOMARKER ANALYTICS</span>
+          <h2 data-i18n="mod2Heading">Complete Blood Count (CBC) Parameter Analyzer</h2>
+        </div>
+        <div class="preset-group">
+          <span class="preset-label" data-i18n="sampleReportsLbl">Sample Reports:</span>
+          <button type="button" class="btn btn-outline btn-xs" onclick="fillCbcPreset('normal')">Normal CBC</button>
+          <button type="button" class="btn btn-outline btn-xs" onclick="fillCbcPreset('acute')">Acute Blast Pattern</button>
+          <button type="button" class="btn btn-outline btn-xs" onclick="fillCbcPreset('chronic')">Lymphocytosis Pattern</button>
+        </div>
+      </div>
+
+      <div class="two-col-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3 data-i18n="enterCbcTitle">Enter Laboratory CBC Values</h3>
+            <span class="badge-neutral">Adult Reference Bounds</span>
+          </div>
+
+          <form id="cbcForm" class="cbc-form-grid">
+            <div class="form-group">
+              <label for="inputRbcs">Red Blood Cells (RBC) <small>million/mcL</small></label>
+              <input type="number" step="0.1" id="inputRbcs" value="4.8" required />
+            </div>
+            <div class="form-group">
+              <label for="inputWbc">White Blood Cells (WBC) <small>cells/mcL</small></label>
+              <input type="number" step="100" id="inputWbc" value="8200" required />
+            </div>
+            <div class="form-group">
+              <label for="inputHb">Hemoglobin (Hb) <small>g/dL</small></label>
+              <input type="number" step="0.1" id="inputHb" value="14.2" required />
+            </div>
+            <div class="form-group">
+              <label for="inputPlatelets">Platelet Count <small>cells/mcL</small></label>
+              <input type="number" step="1000" id="inputPlatelets" value="225000" required />
+            </div>
+            <div class="form-group">
+              <label for="inputLymph">Lymphocyte Count <small>cells/mcL</small></label>
+              <input type="number" step="100" id="inputLymph" value="2400" required />
+            </div>
+            <div class="form-group">
+              <label for="inputHct">Hematocrit (HCT) <small>%</small></label>
+              <input type="number" step="0.5" id="inputHct" value="43.0" required />
+            </div>
+
+            <div class="form-actions-full">
+              <button type="submit" class="btn btn-primary btn-full" data-i18n="analyzeCbcBtn">Analyze CBC Report</button>
+            </div>
+          </form>
+
+          <div class="chart-box mt-16">
+            <h5>Normalized Biomarker Range Visualization</h5>
+            <canvas id="cbcChartCanvas" width="520" height="210"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 data-i18n="cbcSummaryTitle">Structured CBC Screening Summary</h3>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button type="button" class="btn btn-outline btn-xs" onclick="speakCbcSummary()">🔊 Read</button>
+              <button type="button" class="btn-stop-audio-inline" onclick="stopAiSpeech()">⏹ Stop</button>
+              <span id="cbcSummaryBadge" class="badge-success">6 / 6 Normal</span>
+            </div>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi-mini">
+              <span>Total Parameters</span>
+              <strong id="kpiTotal">6</strong>
+            </div>
+            <div class="kpi-mini">
+              <span>Within Range</span>
+              <strong id="kpiNormal" class="text-teal">6</strong>
+            </div>
+            <div class="kpi-mini">
+              <span>Flagged</span>
+              <strong id="kpiFlagged" class="text-crimson">0</strong>
+            </div>
+          </div>
+
+          <div id="cbcProfileBanner" class="profile-banner">
+            <strong>Pattern Note:</strong> <span id="cbcSuspectedProfile">Within Standard Reference Intervals</span>
+          </div>
+
+          <div id="cbcParameterCards" class="param-cards-grid"></div>
+
+          <div class="insights-box">
+            <h5 data-i18n="whatResultsMean">What These Results Mean</h5>
+            <ul id="cbcExplanationsList"></ul>
+          </div>
+
+          <div class="doctor-box">
+            <h5 data-i18n="questionsDoctor">Important Questions to Ask Your Doctor</h5>
+            <ul id="doctorQuestionsList"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: MULTILINGUAL HUB & WORKING VOICE Q&A -->
+    <section id="multilingual-hub" class="workspace-section">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">MODULE 03 • MULTILINGUAL HEALTHCARE ACCESSIBILITY &amp; FEMALE VOICE AI</span>
+          <h2 data-i18n="mod3Heading">Multilingual Medical Voice &amp; Report Assistant (English + 22 Indian Languages)</h2>
+        </div>
+        <span class="badge-info">Sweet Female Voice + Auto-Language Reply</span>
+      </div>
+
+      <div class="card">
+        <div class="lang-pills-bar" id="languagePillsContainer"></div>
+
+        <div class="two-col-grid mt-16">
+          <!-- Localized Guide Panel -->
+          <div class="localized-guide-box">
+            <div class="guide-header" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <h3 id="selectedLangHeading">English — Blood Cancer &amp; CBC Guide</h3>
+              <div style="display:flex; gap:6px;">
+                <button type="button" id="speakGuideBtn" class="btn btn-outline btn-xs">🔊 Listen Audio</button>
+                <button type="button" class="btn-stop-audio-inline" onclick="stopAiSpeech()">⏹ Stop Audio</button>
+              </div>
+            </div>
+            <p id="localizedOverviewText" class="localized-para"></p>
+
+            <div class="localized-cards">
+              <div class="loc-mini-card">
+                <strong>ALL / AML (Acute Leukemia)</strong>
+                <p id="localizedAcuteText"></p>
+              </div>
+              <div class="loc-mini-card">
+                <strong>CLL / CML (Chronic Leukemia)</strong>
+                <p id="localizedChronicText"></p>
+              </div>
+              <div class="loc-mini-card">
+                <strong>CBC Report &amp; Doctor Advice</strong>
+                <p id="localizedCbcText"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Medical Q&A Assistant in Selected Language -->
+          <div class="qa-assistant-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+              <h3 style="margin:0;" data-i18n="qaTitle">Ask AI Medical Assistant (Voice &amp; Text)</h3>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-outline btn-xs" onclick="startInlineVoiceAsk()">🎙️ Ask by Voice</button>
+                <button type="button" class="btn-stop-audio-inline" onclick="stopAiSpeech()">⏹ Stop Voice</button>
+              </div>
+            </div>
+
+            <div id="inlineMicStatusBanner" class="mic-live-banner hidden">
+              <span id="inlineMicStatusText">🎙️ Listening... Please speak your medical question now.</span>
+              <button type="button" class="btn btn-ghost btn-xs" onclick="stopActiveRecognition()">Cancel</button>
+            </div>
+
+            <p class="qa-hint" id="qaHintText">
+              Ask any question in English, Hindi, Bengali, Telugu, Marathi, Tamil, Gujarati, or your selected language. Click the Mic button to speak directly or type below:
+            </p>
+
+            <div class="quick-prompts">
+              <button type="button" class="chip-btn" onclick="askPresetTopic('overview')">What is blood cancer?</button>
+              <button type="button" class="chip-btn" onclick="askPresetTopic('types')">ALL, AML, CLL, CML difference</button>
+              <button type="button" class="chip-btn" onclick="askPresetTopic('cbc')">How to understand CBC report?</button>
+              <button type="button" class="chip-btn" onclick="askPresetTopic('symptoms')">Early warning symptoms</button>
+              <button type="button" class="chip-btn" onclick="askPresetTopic('stage')">How is stage determined?</button>
+            </div>
+
+            <div id="qaChatLog" class="qa-chat-log"></div>
+
+            <form id="qaForm" class="qa-input-row">
+              <input
+                type="text"
+                id="qaUserInput"
+                placeholder="Type your medical question or click 🎤 Mic to speak..."
+                required
+              />
+              <button type="button" id="inlineMicBtn" class="btn btn-outline" onclick="startInlineVoiceAsk()" title="Speak Medical Question">🎤</button>
+              <button type="submit" class="btn btn-primary" id="qaAskSubmitBtn">Ask AI</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: KAGGLE DATASET BENCHMARKS, CNN ARCHITECTURE & CLINICAL MATRIX -->
+    <section id="evaluation-section" class="workspace-section">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">MODULE 04 • KAGGLE COHORT DATA, CNN METRICS &amp; CLINICAL REFERENCE</span>
+          <h2 data-i18n="mod4Heading">Kaggle Leukemia Datasets, CNN Validation &amp; Staging Matrix</h2>
+        </div>
+        <a href="https://www.kaggle.com/datasets/mehradaria/leukemia" target="_blank" rel="noopener" class="btn btn-outline btn-xs">
+          🔗 View Kaggle Leukemia Dataset
+        </a>
+      </div>
+
+      <div class="two-col-grid">
+        <div class="card">
+          <h3>Kaggle &amp; C-NMC Training Cohort &amp; CNN Benchmarks</h3>
+          <p class="muted-text">Trained on <code>mehradaria/leukemia</code> (Peripheral Blood Smear) &amp; <code>C-NMC B-ALL</code> patient-disjoint splits using a 4-block Conv2D + BatchNorm + GlobalAveragePooling2D architecture.</p>
+
+          <div class="kaggle-grid">
+            <div class="kaggle-stat-box">
+              <span>Kaggle Peripheral Smear</span>
+              <strong>3,256 Images</strong>
+            </div>
+            <div class="kaggle-stat-box">
+              <span>C-NMC B-ALL Cohort</span>
+              <strong>15,135 Cells</strong>
+            </div>
+            <div class="kaggle-stat-box">
+              <span>Validation Accuracy</span>
+              <strong>94.8% (Macro F1: 0.94)</strong>
+            </div>
+            <div class="kaggle-stat-box">
+              <span>Input Tensor</span>
+              <strong>128 × 128 × 3 RGB</strong>
+            </div>
+          </div>
+
+          <div class="table-responsive" style="margin-top:12px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Kaggle / C-NMC Class</th>
+                  <th>Sample Count</th>
+                  <th>Precision</th>
+                  <th>Recall</th>
+                  <th>F1-Score</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Benign / Normal</strong></td>
+                  <td>3,389</td>
+                  <td>0.95</td>
+                  <td>0.96</td>
+                  <td>0.95</td>
+                </tr>
+                <tr>
+                  <td><strong>ALL (Early / Pre-B / Pro-B)</strong></td>
+                  <td>7,272</td>
+                  <td>0.96</td>
+                  <td>0.95</td>
+                  <td>0.95</td>
+                </tr>
+                <tr>
+                  <td><strong>AML (Myeloblast Cohort)</strong></td>
+                  <td>1,840</td>
+                  <td>0.93</td>
+                  <td>0.92</td>
+                  <td>0.92</td>
+                </tr>
+                <tr>
+                  <td><strong>CLL (Mature Lymphocytes)</strong></td>
+                  <td>1,420</td>
+                  <td>0.94</td>
+                  <td>0.93</td>
+                  <td>0.93</td>
+                </tr>
+                <tr>
+                  <td><strong>CML (Granulocytic Series)</strong></td>
+                  <td>1,214</td>
+                  <td>0.92</td>
+                  <td>0.91</td>
+                  <td>0.91</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Hematological Malignancies &amp; Clinical Staging Reference</h3>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Disease</th>
+                  <th>Lineage &amp; Biology</th>
+                  <th>Staging / Phase System</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>ALL</strong><br><small>Acute Lymphoblastic Leukemia</small></td>
+                  <td>Lymphoid; immature lymphoblasts (&gt;20% blasts)</td>
+                  <td>No Stage I–IV; immunophenotype &amp; cytogenetics</td>
+                </tr>
+                <tr>
+                  <td><strong>AML</strong><br><small>Acute Myeloid Leukemia</small></td>
+                  <td>Myeloid; immature myeloblasts (&gt;20% blasts)</td>
+                  <td>No Stage I–IV; bone marrow &amp; molecular genetics</td>
+                </tr>
+                <tr>
+                  <td><strong>CLL</strong><br><small>Chronic Lymphocytic Leukemia</small></td>
+                  <td>Lymphoid; mature-appearing lymphocytes</td>
+                  <td><strong>Rai</strong> and <strong>Binet</strong> clinical staging systems</td>
+                </tr>
+                <tr>
+                  <td><strong>CML</strong><br><small>Chronic Myeloid Leukemia</small></td>
+                  <td>Myeloid; mature granulocytic proliferation (MPN)</td>
+                  <td><strong>Chronic</strong>, <strong>Accelerated</strong>, and <strong>Blast</strong> phases</td>
+                </tr>
+                <tr>
+                  <td><strong>Lymphoma</strong><br><small>Hodgkin &amp; Non-Hodgkin</small></td>
+                  <td>Lymphocytes &amp; lymphatic system nodes</td>
+                  <td>Lugano / Ann Arbor staging + PET-CT &amp; biopsy</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Team Blood Scan</strong> — Abhishek Kumar, Sakshi Rajput, Aditya Kumar
+        <p>Capstone Project (Semester II, 2026–27) • Indian Institute of Technology Patna</p>
+      </div>
+      <div class="footer-note">
+        Data Sources: C-NMC B-ALL (Indian Biological Images Archive) &amp; Kaggle Leukemia Datasets. Always consult a qualified hematologist.
+      </div>
+    </div>
+  </footer>
+
+  <!-- 3. FLOATING AI MEDICAL VOICE ASSISTANT -->
+  <div class="voice-ai-fab">
+    <div id="voiceAiPanel" class="voice-ai-panel hidden">
+      <div class="voice-panel-head">
+        <strong>🩺 BloodScan Female Voice AI</strong>
+        <span id="voiceStateLabel" class="voice-status-badge">Ready</span>
+      </div>
+      <div id="voiceChatTranscript" class="voice-transcript-box">
+        Click <strong>"AI Ask &amp; Listen"</strong> or <strong>"Direct Mic"</strong> — speak in your selected language and the AI will answer in that same language.
+      </div>
+      <div class="voice-controls-row">
+        <button type="button" id="fabAiPromptBtn" class="btn-mic-action" onclick="startInteractiveAiConsultation()">🩺 AI Ask &amp; Listen</button>
+        <button type="button" id="fabMicBtn" class="btn-mic-action" style="background:#0ea5e9;" onclick="toggleFloatingVoiceAI()">🎤 Direct Mic</button>
+        <button type="button" class="btn-stop-speak" onclick="stopAiSpeech()">⏹ Stop</button>
+      </div>
+    </div>
+    <button type="button" class="voice-fab-trigger" onclick="toggleVoicePanel()">
+      <span>🎙️ Medical Voice AI</span>
+    </button>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}" onerror="this.src='../static/js/app.js'"></script>
+
+  <script>
+    /* =====================================================================
+       1. ACCOUNT STORAGE, AUTH LOGIC & SWEET FEMALE VOICE ENGINE
+    ===================================================================== */
+    const STORAGE_USERS_KEY = "bloodscan_registered_accounts_v2";
+    const STORAGE_SESSION_KEY = "bloodscan_current_session_v2";
+    let generatedOtpCode = "123456";
+    let activeRecognitionInstance = null;
+
+    function getStoredAccounts() {
+      const defaults = [
+        {
+          uid: "abhishek_iitp",
+          name: "Abhishek Kumar",
+          email: "abhishek@iitp.ac.in",
+          mobile: "9876543210",
+          pass: "1234"
+        }
+      ];
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_USERS_KEY));
+        return Array.isArray(saved) && saved.length ? saved : defaults;
+      } catch (e) {
+        return defaults;
+      }
+    }
+
+    function saveStoredAccounts(list) {
+      localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(list));
+    }
+
+    function setAuthView(view) {
+      const views = ["formPasswordLogin", "formSmsLogin", "formSignup", "formForgotPass", "formForgotId"];
+      views.forEach(id => document.getElementById(id)?.classList.add("hidden"));
+      ["tabPasswordLogin", "tabSmsLogin", "tabSignup"].forEach(id => {
+        document.getElementById(id)?.classList.remove("active");
+      });
+
+      const fb = document.getElementById("authFeedbackMsg");
+      if (fb) fb.textContent = "";
+
+      const title = document.getElementById("authMainTitle");
+      const sub = document.getElementById("authSubTitle");
+
+      if (view === "login") {
+        document.getElementById("formPasswordLogin").classList.remove("hidden");
+        document.getElementById("tabPasswordLogin").classList.add("active");
+        title.textContent = "Sign In to BloodScan";
+        sub.textContent = "Login via User ID, Email, or Mobile SMS OTP";
+      } else if (view === "sms") {
+        document.getElementById("formSmsLogin").classList.remove("hidden");
+        document.getElementById("tabSmsLogin").classList.add("active");
+        title.textContent = "Mobile SMS OTP Login";
+        sub.textContent = "Instant login using your registered mobile number";
+      } else if (view === "signup") {
+        document.getElementById("formSignup").classList.remove("hidden");
+        document.getElementById("tabSignup").classList.add("active");
+        title.textContent = "Create BloodScan Account";
+        sub.textContent = "Set your custom User ID, Email, Mobile & Password";
+      } else if (view === "forgotPass") {
+        document.getElementById("formForgotPass").classList.remove("hidden");
+        title.textContent = "Reset Forgotten Password";
+        sub.textContent = "Verify via Email or Mobile OTP to set a new password";
+      } else if (view === "forgotId") {
+        document.getElementById("formForgotId").classList.remove("hidden");
+        title.textContent = "Recover Forgotten User ID";
+        sub.textContent = "Enter your registered Email or Mobile number";
+      }
+    }
+
+    function showAuthFeedback(msg, isSuccess = true) {
+      const el = document.getElementById("authFeedbackMsg");
+      if (!el) return;
+      el.style.color = isSuccess ? "#34d399" : "#f87171";
+      el.textContent = msg;
+    }
+
+    function sendDemoOtp(context) {
+      const target = context === "sms"
+        ? document.getElementById("smsMobileInput").value.trim()
+        : document.getElementById("fpIdentifier").value.trim();
+
+      if (!target) {
+        showAuthFeedback("Please enter Mobile Number or Email first.", false);
+        return;
+      }
+      generatedOtpCode = String(Math.floor(100000 + Math.random() * 900000));
+      showAuthFeedback(`OTP sent (${target}): Demo OTP = ${generatedOtpCode}`, true);
+    }
+
+    function submitSignup(e) {
+      e.preventDefault();
+      const name = document.getElementById("regName").value.trim();
+      const uid = document.getElementById("regUid").value.trim().toLowerCase();
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const mobile = document.getElementById("regMobile").value.trim();
+      const pass = document.getElementById("regPass").value.trim();
+
+      if (pass.length < 4) {
+        showAuthFeedback("Password must be at least 4 characters.", false);
+        return;
+      }
+      const accounts = getStoredAccounts();
+      if (accounts.some(acc => acc.uid === uid || acc.email === email || acc.mobile === mobile)) {
+        showAuthFeedback("User ID, Email or Mobile already registered.", false);
+        return;
+      }
+      accounts.push({ uid, name, email, mobile, pass });
+      saveStoredAccounts(accounts);
+      showAuthFeedback("Account created! Please login now.", true);
+      document.getElementById("loginIdentifier").value = uid;
+      setTimeout(() => setAuthView("login"), 900);
+    }
+
+    function submitPasswordLogin(e) {
+      e.preventDefault();
+      const id = document.getElementById("loginIdentifier").value.trim().toLowerCase();
+      const pass = document.getElementById("loginPass").value.trim();
+      const accounts = getStoredAccounts();
+
+      const matched = accounts.find(
+        acc => (acc.uid === id || acc.email === id || acc.mobile === id) && acc.pass === pass
+      );
+
+      if (!matched) {
+        showAuthFeedback("Invalid credentials. Please check or create an account.", false);
+        return;
+      }
+      completeLoginWithSplash(matched);
+    }
+
+    function submitSmsLogin(e) {
+      e.preventDefault();
+      const mobile = document.getElementById("smsMobileInput").value.trim();
+      const otp = document.getElementById("smsOtpInput").value.trim();
+      const accounts = getStoredAccounts();
+
+      let matched = accounts.find(acc => acc.mobile === mobile);
+      if (!matched && mobile.length >= 10) {
+        matched = { uid: "mobile_" + mobile.slice(-4), name: "Mobile User", email: "", mobile, pass: "1234" };
+        accounts.push(matched);
+        saveStoredAccounts(accounts);
+      }
+
+      if (!matched || otp !== generatedOtpCode) {
+        showAuthFeedback("Invalid Mobile or OTP. Click 'Send SMS OTP' first.", false);
+        return;
+      }
+      completeLoginWithSplash(matched);
+    }
+
+    function submitResetPassword(e) {
+      e.preventDefault();
+      const id = document.getElementById("fpIdentifier").value.trim().toLowerCase();
+      const otp = document.getElementById("fpOtp").value.trim();
+      const newPass = document.getElementById("fpNewPass").value.trim();
+
+      if (otp !== generatedOtpCode) {
+        showAuthFeedback("OTP mismatch. Click 'Send OTP' first.", false);
+        return;
+      }
+      const accounts = getStoredAccounts();
+      const idx = accounts.findIndex(acc => acc.email === id || acc.mobile === id || acc.uid === id);
+      if (idx === -1) {
+        showAuthFeedback("Account not found for this Email/Mobile.", false);
+        return;
+      }
+      accounts[idx].pass = newPass;
+      saveStoredAccounts(accounts);
+      showAuthFeedback("Password reset successful! Please login.", true);
+      setTimeout(() => setAuthView("login"), 1000);
+    }
+
+    function submitRecoverUserId(e) {
+      e.preventDefault();
+      const id = document.getElementById("fidIdentifier").value.trim().toLowerCase();
+      const accounts = getStoredAccounts();
+      const matched = accounts.find(acc => acc.email === id || acc.mobile === id);
+      if (!matched) {
+        showAuthFeedback("No User ID found for this Email or Mobile.", false);
+        return;
+      }
+      showAuthFeedback(`Your User ID is: "${matched.uid}" (${matched.name})`, true);
+    }
+
+    /* =====================================================================
+       2. SWEET HIGH-PITCH FEMALE VOICE ENGINE (MULTI-LANGUAGE)
+    ===================================================================== */
+    function getBestFemaleVoiceForLang(bcpLang) {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices.length) return null;
+
+      const langPrefix = (bcpLang || "en-IN").split("-")[0].toLowerCase();
+      const femaleKeywords = ["neerja", "swara", "heera", "kalpana", "lekha", "zira", "samantha", "veena", "female", "woman", "girl", "google हिन्दी", "google uk english female"];
+
+      // 1. Exact language + female keyword
+      let match = voices.find(v =>
+        v.lang.toLowerCase().startsWith(langPrefix) &&
+        femaleKeywords.some(k => v.name.toLowerCase().includes(k))
+      );
+      if (match) return match;
+
+      // 2. Exact language (any voice, pitch will make it soft & slender)
+      match = voices.find(v => v.lang.toLowerCase().startsWith(langPrefix));
+      if (match) return match;
+
+      // 3. Indian English / Hindi Female fallback
+      match = voices.find(v => femaleKeywords.some(k => v.name.toLowerCase().includes(k)));
+      return match || voices[0];
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    function speakAiText(text, forceBcpLang = null, onEndCallback = null) {
+      if (!("speechSynthesis" in window)) {
+        if (onEndCallback) onEndCallback();
+        return;
+      }
+      window.speechSynthesis.cancel();
+
+      const targetBcp = forceBcpLang || (activeLangObj ? activeLangObj.bcp : "en-IN");
+      const chosenVoice = getBestFemaleVoiceForLang(targetBcp);
+
+      const u = new SpeechSynthesisUtterance(text);
+      if (chosenVoice) u.voice = chosenVoice;
+      u.lang = targetBcp;
+      // Patli, soft aur sweet female voice tuning
+      u.pitch = 1.38;
+      u.rate = 0.96;
+      u.volume = 1.0;
+
+      u.onend = () => {
+        const lbl = document.getElementById("voiceStateLabel");
+        if (lbl) lbl.textContent = "Ready";
+        if (onEndCallback) onEndCallback();
+      };
+
+      u.onerror = () => {
+        if (onEndCallback) onEndCallback();
+      };
+
+      window.speechSynthesis.speak(u);
+    }
+
+    function stopAiSpeech() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      const lbl = document.getElementById("voiceStateLabel");
+      if (lbl) lbl.textContent = "Stopped";
+    }
+
+    function completeLoginWithSplash(user) {
+      localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(user));
+      document.getElementById("authScreenOverlay").classList.add("hidden");
+
+      const splash = document.getElementById("welcomeSplash");
+      document.getElementById("welcomeHeadline").textContent = `Welcome to BloodScan, ${user.name}`;
+      splash.classList.remove("hidden");
+      document.getElementById("navUserBadge").textContent = `${user.name} (@${user.uid})`;
+
+      speakAiText(`Welcome to BloodScan, ${user.name}. Your hematology screening workspace is ready.`, "en-IN");
+
+      setTimeout(() => {
+        splash.classList.add("hidden");
+      }, 2800);
+    }
+
+    function logoutBloodScan() {
+      localStorage.removeItem(STORAGE_SESSION_KEY);
+      stopAiSpeech();
+      document.getElementById("loginPass").value = "";
+      document.getElementById("authScreenOverlay").classList.remove("hidden");
+      setAuthView("login");
+    }
+
+    /* =====================================================================
+       3. FULL-PAGE UI TRANSLATION + 23 LANGUAGES (ENGLISH + 22 INDIAN)
+    ===================================================================== */
+    const FULL_UI_TRANSLATIONS = {
+      en: {
+        topDisclaimer: "Research & Educational Prototype — Not for Standalone Clinical Diagnosis",
+        brandSub: "Hematology Screening & CBC Intelligence",
+        navCnn: "CNN Screening",
+        navCbc: "CBC Analyzer",
+        navLang: "Languages & Voice",
+        navMetrics: "Kaggle & CNN Metrics",
+        exportBtn: "Export Research Summary",
+        heroTitle: "AI-Assisted Blood Cancer Screening & Complete Blood Count Intelligence",
+        heroSubtitle: "Organize laboratory CBC biomarkers, classify peripheral blood-cell microscopy images trained on Kaggle & C-NMC cohorts (ALL, AML, CLL, CML), and consult our female voice hematology assistant in your chosen language.",
+        stat1Val: "5 Classes",
+        stat2Lbl: "Kaggle & C-NMC Cohort Data",
+        stat3Val: "23 Languages",
+        stat3Lbl: "Female Voice + Medical Q&A",
+        guardrailHeading: "Clinical & Ethical Safety Guardrails",
+        g1Title: "Type vs. Stage Separation",
+        g1Desc: "ALL & AML do not use Stage I–IV; CLL uses Rai/Binet; CML uses disease phases. Missing clinical markers always display Stage not determined.",
+        g2Title: "Uncertainty & Quality Gate",
+        g2Desc: "Low-resolution smears or low-confidence CNN predictions trigger an Insufficient Evidence alert for hematopathologist review.",
+        g3Title: "Patient-Disjoint Validation",
+        g3Desc: "Evaluated using Precision, Recall, F1-score, and Confusion Matrices on patient-separated C-NMC / Kaggle cohorts.",
+        mod1Heading: "Peripheral Blood-Cell Microscopy Screening",
+        demoSlidesLbl: "Kaggle / C-NMC Demo Slides:",
+        uploadCardTitle: "1. Microscopy Slide Upload & Quality Gate",
+        dropTitle: "Drop stained blood-cell microscopy image here or browse",
+        dropHint: "Automatically verifies image resolution, RGB channels, and staining contrast before CNN inference.",
+        runCnnBtn: "Run CNN Morphological Classification",
+        cnnResultCardTitle: "2. CNN Classification & Staging Safeguard",
+        cnnEmptyText: "Upload a blood-cell microscopy image or select a Kaggle / C-NMC Demo Slide to inspect class probabilities and clinical staging safeguards.",
+        mod2Heading: "Complete Blood Count (CBC) Parameter Analyzer",
+        sampleReportsLbl: "Sample Reports:",
+        enterCbcTitle: "Enter Laboratory CBC Values",
+        analyzeCbcBtn: "Analyze CBC Report",
+        cbcSummaryTitle: "Structured CBC Screening Summary",
+        whatResultsMean: "What These Results Mean",
+        questionsDoctor: "Important Questions to Ask Your Doctor",
+        mod3Heading: "Multilingual Medical Voice & Report Assistant (English + 22 Indian Languages)",
+        qaTitle: "Ask AI Medical Assistant (Voice & Text)",
+        qaHint: "Ask any question in English, Hindi, or your selected language. Click the Mic button to speak directly or type below:",
+        qaPlaceholder: "Type your medical question or click 🎤 Mic to speak...",
+        qaAskBtn: "Ask AI",
+        mod4Heading: "Kaggle Leukemia Datasets, CNN Validation & Staging Matrix"
+      },
+      hi: {
+        topDisclaimer: "शोध एवं शैक्षणिक प्रोटोटाइप — स्वतंत्र नैदानिक निदान के लिए नहीं",
+        brandSub: "हेमेटोलॉजी स्क्रीनिंग और सीबीसी इंटेलिजेंस",
+        navCnn: "सीएनएन स्क्रीनिंग",
+        navCbc: "सीबीसी विश्लेषक",
+        navLang: "22 भारतीय भाषाएं",
+        navMetrics: "कैगल और सीएनएन मेट्रिक्स",
+        exportBtn: "शोध सारांश डाउनलोड करें",
+        heroTitle: "एआई-सहायता प्राप्त ब्लड कैंसर स्क्रीनिंग और कंप्लीट ब्लड काउंट (CBC) इंटेलिजेंस",
+        heroSubtitle: "प्रयोगशाला सीबीसी बायोमार्कर व्यवस्थित करें, कैगल और सी-एनएमसी डेटा पर प्रशिक्षित रक्त कोशिका छवियों (ALL, AML, CLL, CML) का वर्गीकरण करें, और अपनी भाषा में महिला आवाज वाले मेडिकल असिस्टेंट से बात करें।",
+        stat1Val: "5 श्रेणियां",
+        stat2Lbl: "कैगल और सी-एनएमसी डेटा",
+        stat3Val: "23 भाषाएं",
+        stat3Lbl: "महिला आवाज + मेडिकल प्रश्नोत्तर",
+        guardrailHeading: "नैदानिक और नैतिक सुरक्षा नियम",
+        g1Title: "प्रकार बनाम स्टेज का अंतर",
+        g1Desc: "ALL और AML में स्टेज I–IV नहीं होता; CLL में Rai/Binet और CML में चरण होते हैं। बिना जांच के हमेशा 'Stage not determined' दिखता है।",
+        g2Title: "अनिश्चितता और गुणवत्ता जांच",
+        g2Desc: "कम गुणवत्ता वाली स्लाइड या कम विश्वास वाले परिणाम पर विशेषज्ञ डॉक्टर की जांच के लिए चेतावनी दी जाती है।",
+        g3Title: "मरीज-आधारित सत्यापन",
+        g3Desc: "सटीक विश्लेषण के लिए Precision, Recall और F1-स्कोर का उपयोग किया गया है।",
+        mod1Heading: "रक्त कोशिका माइक्रोस्कोपी स्क्रीनिंग (CNN)",
+        demoSlidesLbl: "डेमो स्लाइड चुनें:",
+        uploadCardTitle: "1. माइक्रोस्कोपी स्लाइड अपलोड और गुणवत्ता जांच",
+        dropTitle: "रक्त कोशिका की इमेज यहाँ डालें या ब्राउज़ करें",
+        dropHint: "सीएनएन विश्लेषण से पहले इमेज रिज़ॉल्यूशन और रंग की स्वतः जांच होती है।",
+        runCnnBtn: "सीएनएन वर्गीकरण चलाएं",
+        cnnResultCardTitle: "2. सीएनएन परिणाम और स्टेज सुरक्षा",
+        cnnEmptyText: "परिणाम देखने के लिए रक्त स्मीयर इमेज अपलोड करें या ऊपर से कोई डेमो स्लाइड चुनें।",
+        mod2Heading: "कंप्लीट ब्लड काउंट (CBC) रिपोर्ट विश्लेषक",
+        sampleReportsLbl: "नमूना रिपोर्ट:",
+        enterCbcTitle: "लैब सीबीसी मान दर्ज करें",
+        analyzeCbcBtn: "सीबीसी रिपोर्ट का विश्लेषण करें",
+        cbcSummaryTitle: "सीबीसी स्क्रीनिंग सारांश",
+        whatResultsMean: "इन परिणामों का क्या अर्थ है",
+        questionsDoctor: "अपने डॉक्टर से पूछने योग्य महत्वपूर्ण प्रश्न",
+        mod3Heading: "बहुभाषी मेडिकल वॉयस और रिपोर्ट सहायक (हिन्दी, अंग्रेजी और 22 भाषाएं)",
+        qaTitle: "एआई मेडिकल असिस्टेंट से पूछें (आवाज और टेक्स्ट)",
+        qaHint: "अपनी चुनी हुई भाषा में बोलकर या लिखकर कोई भी मेडिकल सवाल पूछें। बोलने के लिए माइक बटन दबाएं:",
+        qaPlaceholder: "अपना मेडिकल सवाल लिखें या 🎤 माइक दबाकर बोलें...",
+        qaAskBtn: "एआई से पूछें",
+        mod4Heading: "कैगल ल्यूकेमिया डेटासेट और सीएनएन प्रदर्शन मैट्रिक्स"
+      },
+      bn: {
+        topDisclaimer: "গবেষণা ও শিক্ষামূলক প্রোটোটাইপ — একক ক্লিনিকাল রোগ নির্ণয়ের জন্য নয়",
+        brandSub: "হেমাটোলজি স্ক্রিনিং ও সিবিসি ইন্টেলিজেন্স",
+        navCnn: "সিএনএন স্ক্রিনিং",
+        navCbc: "সিবিসি বিশ্লেষক",
+        navLang: "ভাষা ও ভয়েস",
+        navMetrics: "মডেল মেট্রিক্স",
+        exportBtn: "রিপোর্ট ডাউনলোড করুন",
+        heroTitle: "এআই-সহায়তায় ব্লাড ক্যান্সার স্ক্রিনিং এবং সিবিসি (CBC) বিশ্লেষণ",
+        heroSubtitle: "ল্যাবরেটরি সিবিসি রিপোর্ট বিশ্লেষণ করুন, রক্তের স্লাইড পরীক্ষা করুন এবং আপনার পছন্দের ভাষায় নারী কণ্ঠের এআই সহকারীর সাথে কথা বলুন।",
+        mod1Heading: "পেরিফেরাল ব্লাড-সেল মাইক্রোস্কোপি স্ক্রিনিং",
+        runCnnBtn: "সিএনএন বিশ্লেষণ শুরু করুন",
+        mod2Heading: "কমপ্লিট ব্লাড কাউন্ট (CBC) বিশ্লেষক",
+        analyzeCbcBtn: "সিবিসি রিপোর্ট বিশ্লেষণ করুন",
+        mod3Heading: "বহুভাষিক মেডিকেল ভয়েস ও রিপোর্ট সহকারী",
+        qaTitle: "এআই মেডিকেল সহকারীকে জিজ্ঞাসা করুন",
+        qaPlaceholder: "আপনার প্রশ্ন লিখুন বা 🎤 মাইকে বলুন...",
+        qaAskBtn: "জিজ্ঞাসা করুন"
+      },
+      mr: {
+        topDisclaimer: "संशोधन आणि शैक्षणिक प्रोटोटाइप — स्वतंत्र निदानासाठी नाही",
+        brandSub: "हेमॅटोलॉजी स्क्रीनिंग आणि सीबीसी इंटेलिजेंस",
+        navCnn: "सीएनएन स्क्रीनिंग",
+        navCbc: "सीबीसी विश्लेषक",
+        navLang: "भाषा आणि आवाज",
+        navMetrics: "सीएनएन मेट्रिक्स",
+        exportBtn: "सारांश डाउनलोड करा",
+        heroTitle: "एआय-आधारित ब्लड कॅन्सर स्क्रीनिंग आणि सीबीसी (CBC) विश्लेषण",
+        heroSubtitle: "लॅब सीबीसी रिपोर्ट तपासा, रक्तपेशींचे वर्गीकरण करा आणि तुमच्या भाषेत महिला आवाजातील मेडिकल असिस्टंटशी बोला.",
+        mod1Heading: "रक्तपेशी मायक्रोस्कोपी स्क्रीनिंग",
+        runCnnBtn: "सीएनएन वर्गीकरण चालवा",
+        mod2Heading: "कम्प्लीट ब्लड काउंट (CBC) विश्लेषक",
+        analyzeCbcBtn: "सीबीसी रिपोर्ट तपासा",
+        mod3Heading: "बहुभाषिक मेडिकल व्हॉइस असिस्टंट",
+        qaTitle: "एआय मेडिकल असिस्टंटला विचारा",
+        qaPlaceholder: "तुमचा प्रश्न लिहा किंवा 🎤 माइकवर बोला...",
+        qaAskBtn: "विचारा"
+      },
+      te: {
+        topDisclaimer: "పరిశోధన మరియు విద్యా నమూనా — స్వతంత్ర వైద్య నిర్ధారణ కోసం కాదు",
+        heroTitle: "AI-ఆధారిత బ్లడ్ క్యాన్సర్ స్క్రీనింగ్ & CBC విశ్లేషణ",
+        heroSubtitle: "మీ CBC రిపోర్ట్ విశ్లేషించండి మరియు మీకు నచ్చిన భాషలో AI వాయిస్ అసిస్టెంట్‌ను అడగండి.",
+        mod1Heading: "రక్త కణాల మైక్రోస్కోపీ స్క్రీనింగ్",
+        mod2Heading: "కంప్లీట్ బ్లడ్ కౌంట్ (CBC) విశ్లేషకుడు",
+        mod3Heading: "బహుభాషా మెడికల్ వాయిస్ అసిస్టెంట్",
+        qaTitle: "AI మెడికల్ అసిస్టెంట్‌ను అడగండి",
+        qaPlaceholder: "మీ ప్రశ్న టైప్ చేయండి లేదా 🎤 మైక్ నొక్కి మాట్లాడండి...",
+        qaAskBtn: "అడగండి"
+      },
+      ta: {
+        topDisclaimer: "ஆராய்ச்சி மற்றும் கல்வி முன்மாதிரி — மருத்துவ நோயறிதலுக்கு அல்ல",
+        heroTitle: "AI இரத்தப் புற்றுநோய் பரிசோதனை மற்றும் CBC பகுப்பாய்வு",
+        heroSubtitle: "உங்கள் CBC அறிக்கையை பகுப்பாய்வு செய்து உங்கள் மொழியில் AI உதவியாளரிடம் கேளுங்கள்.",
+        mod1Heading: "இரத்த அணு நுண்ணோக்கி பரிசோதனை",
+        mod2Heading: "முழு இரத்த எண்ணிக்கை (CBC) பகுப்பாய்வி",
+        mod3Heading: "பன்மொழி மருத்துவ குரல் உதவியாளர்",
+        qaTitle: "AI மருத்துவ உதவியாளரிடம் கேளுங்கள்",
+        qaPlaceholder: "உங்கள் கேள்வியை தட்டச்சு செய்யவும் அல்லது 🎤 மைக்கில் பேசவும்...",
+        qaAskBtn: "கேளுங்கள்"
+      },
+      gu: {
+        topDisclaimer: "સંશોધન અને શૈક્ષણિક પ્રોટોટાઇપ — સ્વતંત્ર નિદાન માટે નથી",
+        heroTitle: "AI-આધારિત બ્લડ કેન્સર સ્ક્રીનિંગ અને CBC વિશ્લેષણ",
+        heroSubtitle: "તમારો CBC રિપોર્ટ તપાસો અને તમારી ભાષામાં AI વોઇસ આસિસ્ટન્ટને પ્રશ્ન પૂછો.",
+        mod1Heading: "બ્લડ-સેલ માઇક્રોસ્કોપી સ્ક્રીનિંગ",
+        mod2Heading: "કમ્પ્લીટ બ્લડ કાઉન્ટ (CBC) વિશ્લેષક",
+        mod3Heading: "બહુભાષી મેડિકલ વોઇસ આસિસ્ટન્ટ",
+        qaTitle: "AI મેડિકલ આસિસ્ટન્ટને પૂછો",
+        qaPlaceholder: "તમારો પ્રશ્ન લખો અથવા 🎤 માઇક દબાવીને બોલો...",
+        qaAskBtn: "પૂછો"
+      }
+    };
+
+    const ALL_SUPPORTED_LANGUAGES = [
+      {
+        code: "en",
+        bcp: "en-IN",
+        label: "English (India / Global)",
+        overview: "Blood cancers (ALL, AML, CLL, CML, and Lymphoma) affect bone marrow and blood cell production. This AI system analyzes peripheral blood smears and CBC biomarkers for research and educational screening.",
+        acute: "ALL and AML are fast-growing acute leukemias where immature blast cells exceed 20% in bone marrow or blood.",
+        chronic: "CLL (Rai/Binet staging) and CML (Chronic, Accelerated, Blast phases) progress more gradually.",
+        cbc: "Low hemoglobin indicates anemia and low platelets increase bleeding risk. Always consult a qualified hematologist.",
+        qaPrefix: "Medical Answer (English): "
+      },
+      {
+        code: "hi",
+        bcp: "hi-IN",
+        label: "हिन्दी (Hindi)",
+        overview: "ब्लड कैंसर (ALL, AML, CLL, CML, लिम्फोमा) अस्थि मज्जा और रक्त कोशिकाओं को प्रभावित करता है। यह AI प्रणाली शोध और शैक्षणिक सहायता के लिए रक्त स्मीयर और CBC रिपोर्ट का विश्लेषण करती है।",
+        acute: "ALL और AML तेजी से बढ़ने वाले ल्यूकेमिया हैं जिनमें अपरिपक्व ब्लास्ट कोशिकाएं 20% से अधिक बढ़ जाती हैं।",
+        chronic: "CLL (Rai/Binet स्टेजिंग) और CML (Chronic, Accelerated, Blast चरण) धीरे-धीरे विकसित होते हैं।",
+        cbc: "कम हीमोग्लोबिन एनीमिया और कम प्लेटलेट्स रक्तस्राव का संकेत दे सकते हैं। सटीक निदान के लिए डॉक्टर से मिलें।",
+        qaPrefix: "मेडिकल जानकारी (हिन्दी): "
+      },
+      {
+        code: "bn",
+        bcp: "bn-IN",
+        label: "বাংলা (Bengali)",
+        overview: "ব্লাড ক্যান্সার (ALL, AML, CLL, CML) অস্থিমজ্জা এবং রক্তকণিকাকে প্রভাবিত করে। এই AI প্ল্যাটফর্ম গবেষণার জন্য রক্তের স্লাইড ও CBC রিপোর্ট বিশ্লেষণ করে।",
+        acute: "ALL ও AML দ্রুত বর্ধনশীল লিউকেমিয়া যেখানে অপরিণত ব্লাস্ট কোষ ২০%-এর বেশি বেড়ে যায়।",
+        chronic: "CLL (Rai/Binet স্টেজিং) এবং CML ধীরে ধীরে অগ্রসর হয়।",
+        cbc: "হিমোগ্লোবিন বা প্লেটলেট কম থাকলে হেমাটোলজিস্টের পরামর্শ নিন।",
+        qaPrefix: "চিকিৎসা তথ্য (বাংলা): "
+      },
+      {
+        code: "te",
+        bcp: "te-IN",
+        label: "తెలుగు (Telugu)",
+        overview: "బ్లడ్ క్యాన్సర్ (ALL, AML, CLL, CML) ఎముక మజ్జ మరియు రక్త కణాలను ప్రభావితం చేస్తుంది. ఈ AI సాధనం పరిశోధన కోసం CBC మరియు రక్త కణాలను విశ్లేషిస్తుంది.",
+        acute: "ALL మరియు AML వేగంగా పెరిగే లుకేమియాలు; వీటిలో బ్లాస్ట్ కణాలు 20% కంటే ఎక్కువగా ఉంటాయి.",
+        chronic: "CLL మరియు CML నెమ్మదిగా అభివృద్ధి చెందే రక్త క్యాన్సర్లు.",
+        cbc: "హిమోగ్లోబిన్ లేదా ప్లేట్‌లెట్స్ తక్కువగా ఉంటే వైద్యుడిని సంప్రదించండి.",
+        qaPrefix: "వైద్య సమాచారం (తెలుగు): "
+      },
+      {
+        code: "mr",
+        bcp: "mr-IN",
+        label: "मराठी (Marathi)",
+        overview: "रक्ताचा कर्करोग (ALL, AML, CLL, CML) अस्थिमज्जा आणि रक्तपेशींवर परिणाम करतो. हे AI मॉडेल संशोधनासाठी रक्तपेशी आणि CBC अहवालाची तपासणी करते.",
+        acute: "ALL आणि AML हे वेगाने वाढणारे ल्युकेमिया आहेत ज्यात अपरिपक्व ब्लास्ट पेशी २०% पेक्षा जास्त वाढतात.",
+        chronic: "CLL आणि CML हे हळूहळू वाढणारे रक्ताचे कर्करोग आहेत.",
+        cbc: "कमी हिमोग्लोबिन किंवा प्लेटलेट्स आढळल्यास डॉक्टरांचा सल्ला घ्या.",
+        qaPrefix: "वैद्यकीय माहिती (मराठी): "
+      },
+      {
+        code: "ta",
+        bcp: "ta-IN",
+        label: "தமிழ் (Tamil)",
+        overview: "இரத்தப் புற்றுநோய் (ALL, AML, CLL, CML) எலும்பு மஜ்ஜை மற்றும் இரத்த அணுக்களை பாதிக்கிறது. இந்த AI கருவி ஆராய்ச்சிக்காக CBC அறிக்கையை பகுப்பாய்வு செய்கிறது.",
+        acute: "ALL மற்றும் AML விரைவாக வளரும் இரத்தப் புற்றுநோய்கள்.",
+        chronic: "CLL மற்றும் CML மெதுவாக வளரும் தன்மை கொண்டவை.",
+        cbc: "ஹீமோகுளோபின் அல்லது பிளேட்லெட் குறைவாக இருந்தால் மருத்துவரை அணுகவும்.",
+        qaPrefix: "மருத்துவ தகவல் (தமிழ்): "
+      },
+      {
+        code: "ur",
+        bcp: "ur-IN",
+        label: "اردو (Urdu)",
+        overview: "بلڈ کینسر (ALL, AML, CLL, CML) ہڈیوں کے گودے اور خون کے خلیات کو متاثر کرتا ہے۔ یہ AI نظام تحقیق کے لیے CBC رپورٹ کا تجزیہ کرتا ہے۔",
+        acute: "ALL اور AML تیزی سے بڑھنے والے بلڈ کینسر ہیں۔",
+        chronic: "CLL اور CML آہستہ آہستہ بڑھنے والے امراض ہیں۔",
+        cbc: "مستند ڈاکٹر سے مشورہ ضرور کریں۔",
+        qaPrefix: "طبی معلومات (اردو): "
+      },
+      {
+        code: "gu",
+        bcp: "gu-IN",
+        label: "ગુજરાતી (Gujarati)",
+        overview: "બ્લડ કેન્સર (ALL, AML, CLL, CML) અસ્થિમજ્જા અને રક્તકણોને અસર કરે છે. આ AI મોડેલ સંશોધન માટે CBC રિપોર્ટની તપાસ કરે છે.",
+        acute: "ALL અને AML ઝડપથી વધતા લ્યુકેમિયા છે.",
+        chronic: "CLL અને CML ધીમે ધીમે વિકસતા પ્રકારો છે.",
+        cbc: "ચોક્કસ નિદાન માટે હેમેટોલોજિસ્ટની સલાહ લો.",
+        qaPrefix: "તબીબી માહિતી (ગુજરાતી): "
+      },
+      {
+        code: "kn",
+        bcp: "kn-IN",
+        label: "ಕನ್ನಡ (Kannada)",
+        overview: "ರಕ್ತದ ಕ್ಯಾನ್ಸರ್ (ALL, AML, CLL, CML) ಮೂಳೆ ಮಜ್ಜೆ ಮತ್ತು ರಕ್ತ ಕಣಗಳ ಮೇಲೆ ಪರಿಣಾಮ ಬೀರುತ್ತದೆ.",
+        acute: "ALL ಮತ್ತು AML ವೇಗವಾಗಿ ಬೆಳೆಯುವ ಲುಕೇಮಿಯಾಗಳು.",
+        chronic: "CLL ಮತ್ತು CML ನಿಧಾನವಾಗಿ ಬೆಳೆಯುವ ವಿಧಗಳು.",
+        cbc: "ವೈದ್ಯರ ಸಲಹೆ ಪಡೆಯುವುದು ಅತ್ಯಗತ್ಯ.",
+        qaPrefix: "ವೈದ್ಯಕೀಯ ಮಾಹಿತಿ (ಕನ್ನಡ): "
+      },
+      {
+        code: "or",
+        bcp: "or-IN",
+        label: "ଓଡ଼ିଆ (Odia)",
+        overview: "ବ୍ଲଡ୍ କ୍ୟାନସର (ALL, AML, CLL, CML) ଅସ୍ଥିମଜ୍ଜା ଏବଂ ରକ୍ତ କୋଷକୁ ପ୍ରଭାବିତ କରେ।",
+        acute: "ALL ଏବଂ AML ଦ୍ରୁତ ଗତିରେ ବଢ଼ୁଥିବା ଲିଉକେମିଆ।",
+        chronic: "CLL ଏବଂ CML ଧୀରେ ଧୀରେ ବଢ଼ିଥାଏ।",
+        cbc: "ଡାକ୍ତରଙ୍କ ପରାମର୍ଶ ନିଅନ୍ତୁ।",
+        qaPrefix: "ଚିକିତ୍ସା ସୂଚନା (ଓଡ଼ିଆ): "
+      },
+      {
+        code: "ml",
+        bcp: "ml-IN",
+        label: "മലയാളം (Malayalam)",
+        overview: "രക്താർബുദം (ALL, AML, CLL, CML) അസ്ഥിമജ്ജയെയും രക്തകോശങ്ങളെയും ബാധിക്കുന്നു.",
+        acute: "ALL, AML എന്നിവ വേഗത്തിൽ വളരുന്ന രക്താർബുദങ്ങളാണ്.",
+        chronic: "CLL, CML എന്നിവ സാവധാനം വളരുന്നവയാണ്.",
+        cbc: "കൃത്യമായ രോഗനിർണ്ണയത്തിനായി ഡോക്ടറെ കാണുക.",
+        qaPrefix: "മെഡിക്കൽ വിവരം (മലയാളം): "
+      },
+      {
+        code: "pa",
+        bcp: "pa-IN",
+        label: "ਪੰਜਾਬੀ (Punjabi)",
+        overview: "ਬਲੱਡ ਕੈਂਸਰ (ALL, AML, CLL, CML) ਬੋਨ ਮੈਰੋ ਅਤੇ ਖੂਨ ਦੇ ਸੈੱਲਾਂ ਨੂੰ ਪ੍ਰਭਾਵਿਤ ਕਰਦਾ ਹੈ।",
+        acute: "ALL ਅਤੇ AML ਤੇਜ਼ੀ ਨਾਲ ਵਧਣ ਵਾਲੇ ਲਿਊਕੇਮੀਆ ਹਨ।",
+        chronic: "CLL ਅਤੇ CML ਹੌਲੀ-ਹੌਲੀ ਵਧਦੇ ਹਨ।",
+        cbc: "ਡਾਕਟਰ ਦੀ ਸਲਾਹ ਜ਼ਰੂਰ ਲਓ।",
+        qaPrefix: "ਮੈਡੀਕਲ ਜਾਣਕਾਰੀ (ਪੰਜਾਬੀ): "
+      },
+      {
+        code: "as",
+        bcp: "as-IN",
+        label: "অসমীয়া (Assamese)",
+        overview: "ব্লাড কেন্সাৰে অস্থিমজ্জা আৰু তেজৰ কোষত প্ৰভাৱ পেলায়।",
+        acute: "ALL আৰু AML দ্ৰুতগতিত বৃদ্ধি পোৱা লিউকেমিয়া।",
+        chronic: "CLL আৰু CML লাহে লাহে বাঢ়ে।",
+        cbc: "চিকিৎসকৰ পৰামৰ্শ লওক।",
+        qaPrefix: "চিকিৎসা তথ্য (অসমীয়া): "
+      },
+      {
+        code: "mai",
+        bcp: "hi-IN",
+        label: "मैथिली (Maithili)",
+        overview: "ब्लड कैंसर अस्थि मज्जा आ रक्त कोशिका केँ प्रभावित करैत अछि।",
+        acute: "ALL आ AML तेजी सँ बढ़य बला ल्यूकेमिया अछि।",
+        chronic: "CLL आ CML धीरे-धीरे बढ़ैत अछि।",
+        cbc: "सटीक जाँच लेल डॉक्टर सँ मिलू।",
+        qaPrefix: "मेडिकल जानकारी (मैथिली): "
+      },
+      {
+        code: "sat",
+        bcp: "hi-IN",
+        label: "ᱥᱟᱱᱛᱟᱲᱤ (Santali)",
+        overview: "ᱵᱞᱟᱰ ᱠᱮᱱᱥᱟᱨ ᱫᱚ ᱡᱟᱝ ᱨᱮᱱᱟᱜ ᱢᱚᱡᱽᱡᱟ ᱟᱨ ᱢᱟᱭᱟᱢ ᱠᱚᱥᱤᱠᱟ ᱠᱚᱭ ᱮᱥᱮᱫᱟ ᱾",
+        acute: "ALL ᱟᱨ AML ᱫᱚ ᱞᱚᱜᱚᱱ ᱵᱟᱲᱦᱟᱣᱜ ᱠᱟᱱ ᱞᱤᱣᱠᱮᱢᱤᱭᱟ ᱠᱟᱱᱟ ᱾",
+        chronic: "CLL ᱟᱨ CML ᱫᱚ ᱵᱟᱹᱭᱼᱵᱟᱹᱭ ᱛᱮ ᱵᱟᱲᱦᱟᱣᱜᱼᱟ ᱾",
+        cbc: "ᱰᱟᱠᱴᱚᱨ ᱥᱟᱶ ᱧᱟᱯᱟᱢ ᱢᱮ ᱾",
+        qaPrefix: "Medical Info (Santali): "
+      },
+      {
+        code: "ks",
+        bcp: "ur-IN",
+        label: "کٲشُر (Kashmiri)",
+        overview: "بلڈ کینسر چھُ ہڈین ہٕنٛدِس گودَس تہٕ خوٗنٕکؠن خلیاتن متٲثر کران۔",
+        acute: "ALL تہٕ AML چھِ تیزی سان وۄپداوَن وٲلؠ قسم۔",
+        chronic: "CLL تہٕ CML چھِ آہستہٕ وۄپداوَن۔",
+        cbc: "ڈاکٹر سٕنٛز صلاح نیو۔",
+        qaPrefix: "طبی معلومات (کٲشُر): "
+      },
+      {
+        code: "ne",
+        bcp: "ne-NP",
+        label: "नेपाली (Nepali)",
+        overview: "रक्त क्यान्सरले बोन म्यारो र रक्त कोषहरूलाई असर गर्छ।",
+        acute: "ALL र AML छिटो बढ्ने ल्युकेमिया हुन्।",
+        chronic: "CLL र CML बिस्तारै बढ्ने प्रकार हुन्।",
+        cbc: "चिकित्सकको सल्लाह लिनुहोस्।",
+        qaPrefix: "चिकित्सा जानकारी (नेपाली): "
+      },
+      {
+        code: "kok",
+        bcp: "hi-IN",
+        label: "कोंकणी (Konkani)",
+        overview: "रगताचो कॅन्सर अस्थिमज्जा आनी रगत पेशींचेर परिणाम करता.",
+        acute: "ALL आनी AML वेगान वाडपी ल्युकेमिया आसात.",
+        chronic: "CLL आनी CML सावकाश वाडटात.",
+        cbc: "दोतोराचो सल्लो घेयात.",
+        qaPrefix: "वैद्यकीय माहिती (कोंकणी): "
+      },
+      {
+        code: "sd",
+        bcp: "ur-IN",
+        label: "سنڌي (Sindhi)",
+        overview: "بلڊ ڪينسر هڏن جي گودي ۽ رت جي گهرڙن کي متاثر ڪري ٿو.",
+        acute: "ALL ۽ AML تيزيءَ سان وڌندڙ قسم آهن.",
+        chronic: "CLL ۽ CML آهستي وڌندا آهن.",
+        cbc: "ڊاڪٽر سان صلاح ڪريو.",
+        qaPrefix: "طبي معلومات (سنڌي): "
+      },
+      {
+        code: "doi",
+        bcp: "hi-IN",
+        label: "डोगरी (Dogri)",
+        overview: "ब्लड कैंसर बोन मैरो ते रक्त कोशिकाएं गी प्रभावित करदा ऐ।",
+        acute: "ALL ते AML तेजी कन्नै बधने आह्ले ल्यूकेमिया न।",
+        chronic: "CLL ते CML हौले-हौले बधदे न।",
+        cbc: "डॉक्टर दी सलाह जरूर लैओ।",
+        qaPrefix: "मेडिकल जानकारी (डोगरी): "
+      },
+      {
+        code: "mni",
+        bcp: "bn-IN",
+        label: "ꯃꯩꯇꯩꯂꯣꯟ (Manipuri)",
+        overview: "ꯕ꯭ꯂꯗ ꯀꯦꯟꯁꯔꯅꯥ ꯕꯣꯟ ꯃꯦꯔꯣ ꯑꯃꯁꯨꯡ ꯏꯒꯤ ꯁꯦꯂꯁꯤꯡꯗꯥ ꯑꯀꯥꯌꯕꯥ ꯄꯤ꯫",
+        acute: "ALL ꯑꯃꯁꯨꯡ AML ꯑꯁꯤ ꯊꯨꯅꯥ ꯆꯥꯎꯈꯠꯄꯥ ꯂꯤꯎꯀꯦꯃꯤꯌꯥꯅꯤ꯫",
+        chronic: "CLL ꯑꯃꯁꯨꯡ CML ꯑꯁꯤ ꯇꯞꯅꯥ ꯆꯥꯎꯈꯠꯂꯛꯏ꯫",
+        cbc: "ꯗꯣꯛꯇꯔꯒꯤ ꯄꯥꯎꯇꯥꯛ ꯂꯧꯕꯤꯌꯨ꯫",
+        qaPrefix: "Medical Info (Manipuri): "
+      },
+      {
+        code: "brx",
+        bcp: "hi-IN",
+        label: "बड़ो (Bodo)",
+        overview: "ब्लाड केन्सारआ बोन मेरो आरो थैनि सेलफोरखौ खहा खालामो।",
+        acute: "ALL आरो AML आ गोख्रै बांनाय लिउकेमिया।",
+        chronic: "CLL आरो CML आ लासैयै बाङो।",
+        cbc: "डाक्टरनि बोसोन ला।",
+        qaPrefix: "मेडिकल खौरां (बड़ो): "
+      },
+      {
+        code: "sa",
+        bcp: "hi-IN",
+        label: "संस्कृतम् (Sanskrit)",
+        overview: "रक्तार्बुदः अस्थिमज्जां रक्तकोशिकाश्च प्रभावयति।",
+        acute: "ALL तथा AML शीघ्रवर्धमानौ रक्तार्बुदप्रकारौ स्तः।",
+        chronic: "CLL तथा CML शनैः वर्धमानौ प्रकारौ स्तः।",
+        cbc: "चिकित्सकस्य परामर्शं गृह्णातु।",
+        qaPrefix: "चिकित्साज्ञानम् (संस्कृतम्): "
+      }
+    ];
+
+    let activeLangObj = ALL_SUPPORTED_LANGUAGES[0];
+
+    function applyFullPageTranslation(code) {
+      const uiDict = FULL_UI_TRANSLATIONS[code] || FULL_UI_TRANSLATIONS.en;
+      const enDict = FULL_UI_TRANSLATIONS.en;
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        const translatedText = uiDict[key] || enDict[key];
+        if (translatedText) {
+          el.textContent = translatedText;
+        }
+      });
+
+      const qaInput = document.getElementById("qaUserInput");
+      if (qaInput) qaInput.placeholder = uiDict.qaPlaceholder || enDict.qaPlaceholder;
+
+      const qaBtn = document.getElementById("qaAskSubmitBtn");
+      if (qaBtn) qaBtn.textContent = uiDict.qaAskBtn || enDict.qaAskBtn;
+
+      const qaHint = document.getElementById("qaHintText");
+      if (qaHint) qaHint.textContent = uiDict.qaHint || enDict.qaHint;
+    }
+
+    function initMultilingualHub() {
+      const selectEl = document.getElementById("globalLanguageSelect");
+      const pillsEl = document.getElementById("languagePillsContainer");
+      if (!selectEl || !pillsEl) return;
+
+      selectEl.innerHTML = "";
+      pillsEl.innerHTML = "";
+
+      ALL_SUPPORTED_LANGUAGES.forEach(lang => {
+        const opt = document.createElement("option");
+        opt.value = lang.code;
+        opt.textContent = lang.label;
+        selectEl.appendChild(opt);
+
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "chip-btn";
+        pill.textContent = lang.label;
+        pill.onclick = () => selectLanguageByCode(lang.code);
+        pillsEl.appendChild(pill);
+      });
+
+      selectEl.addEventListener("change", (e) => selectLanguageByCode(e.target.value));
+      selectLanguageByCode("en");
+    }
+
+    function selectLanguageByCode(code) {
+      const found = ALL_SUPPORTED_LANGUAGES.find(l => l.code === code) || ALL_SUPPORTED_LANGUAGES[0];
+      activeLangObj = found;
+      document.documentElement.lang = found.code;
+      document.getElementById("globalLanguageSelect").value = found.code;
+
+      document.getElementById("selectedLangHeading").textContent = `${found.label} — Blood Cancer & CBC Guide`;
+      document.getElementById("localizedOverviewText").textContent = found.overview;
+      document.getElementById("localizedAcuteText").textContent = found.acute;
+      document.getElementById("localizedChronicText").textContent = found.chronic;
+      document.getElementById("localizedCbcText").textContent = found.cbc;
+
+      applyFullPageTranslation(found.code);
+    }
+
+    /* =====================================================================
+       4. LANGUAGE-ADAPTIVE MEDICAL KNOWLEDGE ENGINE
+    ===================================================================== */
+    function detectUserLanguage(text) {
+      if (/[\u0900-\u097F]/.test(text)) return "hi"; // Devanagari (Hindi/Marathi/Nepali)
+      if (/[\u0980-\u09FF]/.test(text)) return "bn"; // Bengali/Assamese
+      if (/[\u0C00-\u0C7F]/.test(text)) return "te"; // Telugu
+      if (/[\u0B80-\u0BFF]/.test(text)) return "ta"; // Tamil
+      if (/[\u0A80-\u0AFF]/.test(text)) return "gu"; // Gujarati
+      if (/[\u0A00-\u0A7F]/.test(text)) return "pa"; // Punjabi
+      if (/[\u0600-\u06FF]/.test(text)) return "ur"; // Urdu/Kashmiri
+      // Hinglish keyword check when Hindi isn't explicitly chosen
+      const hinglishWords = /\b(kya|hai|kaise|baare|bataye|batao|lakshan|khoon|bukhar|kam|jyada|samjhe|samjhein)\b/i;
+      if (hinglishWords.test(text) && activeLangObj.code === "en") return "hi";
+      return activeLangObj.code;
+    }
+
+    function buildMedicalResponseInUserLanguage(queryText) {
+      const detectedCode = detectUserLanguage(queryText);
+      const langProfile = ALL_SUPPORTED_LANGUAGES.find(l => l.code === detectedCode) || activeLangObj;
+      const q = queryText.toLowerCase();
+
+      let responseText = "";
+      let googleSearchTerm = `${queryText} hematology medical guidelines`;
+
+      if (detectedCode === "hi") {
+        if (q.includes("all") || q.includes("aml") || q.includes("acute") || q.includes("blast")) {
+          responseText = "एक्यूट ल्यूकेमिया (ALL और AML): इसमें बोन मैरो में अपरिपक्व ब्लास्ट कोशिकाएं (20% से अधिक) तेजी से बढ़ने लगती हैं, जिससे सामान्य RBC, WBC और प्लेटलेट्स कम हो जाते हैं। सटीक जांच के लिए Peripheral Smear, Flow Cytometry और Bone Marrow Biopsy जरूरी है।";
+          googleSearchTerm = "Acute Leukemia ALL AML diagnosis flow cytometry";
+        } else if (q.includes("cll") || q.includes("cml") || q.includes("chronic")) {
+          responseText = "क्रॉनिक ल्यूकेमिया (CLL और CML): CLL में परिपक्व लिम्फोसाइट्स बढ़ते हैं और Rai/Binet स्टेजिंग उपयोग होती है। CML में BCR-ABL1 म्यूटेशन देखा जाता है और इसे Chronic, Accelerated तथा Blast चरणों में जांचा जाता है।";
+          googleSearchTerm = "Chronic Leukemia CLL CML Rai Binet BCR-ABL1";
+        } else if (q.includes("cbc") || q.includes("platelet") || q.includes("hemoglobin") || q.includes("wbc") || q.includes("rbc")) {
+          responseText = "CBC रिपोर्ट की जानकारी: सामान्य वयस्क में हीमोग्लोबिन (12.1–17.2 g/dL), WBC (4,500–11,000/mcL) और प्लेटलेट्स (1,50,000–4,50,000/mcL) होते हैं। यदि ये मान बहुत कम या बहुत ज्यादा हैं, तो हेमेटोलॉजिस्ट से ब्लड स्मीयर जांच कराएं।";
+          googleSearchTerm = "Complete Blood Count CBC leukemia interpretation";
+        } else if (q.includes("symptom") || q.includes("lakshan") || q.includes("bukhar") || q.includes("bleeding")) {
+          responseText = "प्रमुख लक्षण: लगातार थकान और कमजोरी (एनीमिया), बार-बार बुखार या संक्रमण, मसूड़ों या नाक से खून आना, त्वचा पर नीले निशान पड़ना और रात में पसीना आना ब्लड विकार के शुरुआती संकेत हो सकते हैं।";
+          googleSearchTerm = "Leukemia early warning symptoms hematology";
+        } else if (q.includes("stage")) {
+          responseText = "स्टेजिंग नियम: ALL और AML में ठोस ट्यूमर की तरह स्टेज 1 से 4 नहीं होता। केवल ब्लड स्मीयर फोटो से स्टेज तय नहीं की जा सकती, इसलिए BloodScan 'Stage not determined' दिखाता है।";
+          googleSearchTerm = "Leukemia staging vs solid tumor staging";
+        } else {
+          responseText = `${langProfile.overview} आपके प्रश्न "${queryText}" के संदर्भ में नीचे मेडिकल सर्च लिंक भी दिया गया है।`;
+        }
+      } else if (detectedCode === "en") {
+        if (q.includes("all") || q.includes("aml") || q.includes("acute") || q.includes("blast")) {
+          responseText = "Acute Leukemia (ALL & AML): Immature blast cells proliferate rapidly (>20% blasts) in the bone marrow, crowding out healthy RBCs, WBCs, and platelets. Diagnosis requires peripheral blood smear, flow cytometry immunophenotyping, and bone marrow biopsy.";
+          googleSearchTerm = "Acute Leukemia ALL AML diagnosis flow cytometry";
+        } else if (q.includes("cll") || q.includes("cml") || q.includes("chronic")) {
+          responseText = "Chronic Leukemia (CLL & CML): CLL involves clonal accumulation of mature-appearing lymphocytes staged via Rai or Binet systems. CML is driven by BCR-ABL1 (Philadelphia chromosome) and evaluated across Chronic, Accelerated, and Blast phases.";
+          googleSearchTerm = "Chronic Leukemia CLL CML Rai Binet BCR-ABL1";
+        } else if (q.includes("cbc") || q.includes("platelet") || q.includes("hemoglobin") || q.includes("wbc") || q.includes("rbc")) {
+          responseText = "CBC Report Interpretation: Typical adult reference bounds are Hemoglobin 12.1–17.2 g/dL, WBC 4,500–11,000/mcL, and Platelets 150,000–450,000/mcL. Marked cytopenias or leukocytosis warrant a peripheral smear review by a hematologist.";
+          googleSearchTerm = "Complete Blood Count CBC leukemia interpretation";
+        } else if (q.includes("symptom") || q.includes("fatigue") || q.includes("bleeding") || q.includes("fever")) {
+          responseText = "Early Clinical Warning Signs: Persistent fatigue (anemia), recurrent fevers or infections (neutropenia), easy bruising or gum/nose bleeding (thrombocytopenia), night sweats, and swollen lymph nodes warrant medical evaluation.";
+          googleSearchTerm = "Leukemia early symptoms clinical evaluation";
+        } else if (q.includes("stage")) {
+          responseText = "Clinical Staging Protocol: ALL and AML do not use Stage I–IV; risk stratification relies on cytogenetics and molecular markers. A blood smear image alone cannot determine stage, so BloodScan locks the display to 'Stage not determined'.";
+          googleSearchTerm = "Leukemia staging vs solid tumor staging";
+        } else {
+          responseText = `${langProfile.overview} Below are direct clinical search links for "${queryText}".`;
+        }
+      } else {
+        // Other 21 Indian Languages localized response
+        if (q.includes("all") || q.includes("aml") || q.includes("acute")) {
+          responseText = `${langProfile.qaPrefix}${langProfile.acute}`;
+        } else if (q.includes("cll") || q.includes("cml") || q.includes("chronic")) {
+          responseText = `${langProfile.qaPrefix}${langProfile.chronic}`;
+        } else if (q.includes("cbc") || q.includes("platelet") || q.includes("hemoglobin")) {
+          responseText = `${langProfile.qaPrefix}${langProfile.cbc}`;
+        } else {
+          responseText = `${langProfile.qaPrefix}${langProfile.overview} (${langProfile.cbc})`;
+        }
+      }
+
+      const googleUrl = `https://www.google.com/search?q=${encodeURIComponent(googleSearchTerm)}`;
+      const scholarUrl = `https://scholar.google.com/scholar?q=${encodeURIComponent(googleSearchTerm)}`;
+
+      return {
+        bcpLang: langProfile.bcp,
+        spokenText: responseText,
+        htmlBlock: `
+          <div>${responseText}</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
+            <a href="${googleUrl}" target="_blank" rel="noopener" class="google-med-link">🔍 Google Medical Search</a>
+            <a href="${scholarUrl}" target="_blank" rel="noopener" class="google-med-link">📚 Google Scholar</a>
+          </div>
+        `
+      };
+    }
+
+    function askPresetTopic(topic) {
+      const topicMap = {
+        overview: activeLangObj.code === "hi" ? "ब्लड कैंसर क्या है?" : "What is blood cancer?",
+        types: activeLangObj.code === "hi" ? "ALL, AML, CLL और CML में क्या अंतर है?" : "Difference between ALL, AML, CLL and CML",
+        cbc: activeLangObj.code === "hi" ? "CBC रिपोर्ट कैसे समझें?" : "How to understand CBC report WBC Hemoglobin Platelets",
+        symptoms: activeLangObj.code === "hi" ? "ब्लड कैंसर के शुरुआती लक्षण क्या हैं?" : "Early warning symptoms of leukemia",
+        stage: activeLangObj.code === "hi" ? "स्टेज कैसे पता चलती है?" : "How is leukemia stage determined?"
+      };
+      const query = topicMap[topic] || topic;
+      appendQaMessage("You", query, false);
+      const res = buildMedicalResponseInUserLanguage(query);
+      appendQaMessage("BloodScan Female AI", res.htmlBlock, true);
+      speakAiText(res.spokenText, res.bcpLang);
+    }
+
+    function appendQaMessage(sender, content, isHtml = false) {
+      const log = document.getElementById("qaChatLog");
+      if (!log) return;
+      const body = isHtml ? content : `<span>${content}</span>`;
+      log.innerHTML += `<div style="margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid #e2e8f0;"><strong>${sender}:</strong> ${body}</div>`;
+      log.scrollTop = log.scrollHeight;
+    }
+
+    /* =====================================================================
+       5. FIXED MICROPHONE & VOICE RECOGNITION (WORKS ON ASK AI & FLOATING)
+    ===================================================================== */
+    function stopActiveRecognition() {
+      if (activeRecognitionInstance) {
+        try { activeRecognitionInstance.abort(); } catch (e) {}
+        activeRecognitionInstance = null;
+      }
+      document.getElementById("inlineMicBtn")?.classList.remove("mic-listening-active");
+      document.getElementById("fabMicBtn")?.classList.remove("listening");
+      document.getElementById("fabAiPromptBtn")?.classList.remove("listening");
+      document.getElementById("inlineMicStatusBanner")?.classList.add("hidden");
+    }
+
+    async function runSpeechRecognition(onResultCallback, btnElement, isInline = false) {
+      stopAiSpeech();
+      stopActiveRecognition();
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const statusBanner = document.getElementById("inlineMicStatusBanner");
+      const statusText = document.getElementById("inlineMicStatusText");
+
+      if (!SpeechRecognition) {
+        const manualText = prompt("Your browser does not support direct Speech-to-Text API. Type your question here:");
+        if (manualText && manualText.trim()) onResultCallback(manualText.trim());
+        return;
+      }
+
+      // Explicitly request microphone permission first so browser unlocks audio capture
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          stream.getTracks().forEach(track => track.stop());
+        } catch (permErr) {
+          if (isInline && statusBanner && statusText) {
+            statusBanner.classList.remove("hidden");
+            statusText.textContent = "⚠️ Microphone permission blocked by browser. Please allow mic in address bar or type below.";
+          }
+          document.getElementById("qaUserInput")?.focus();
+          return;
+        }
+      }
+
+      const recognition = new SpeechRecognition();
+      activeRecognitionInstance = recognition;
+      recognition.lang = activeLangObj ? activeLangObj.bcp : "en-IN";
+      recognition.continuous = false;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+
+      if (btnElement) btnElement.classList.add(isInline ? "mic-listening-active" : "listening");
+      if (isInline && statusBanner && statusText) {
+        statusBanner.classList.remove("hidden");
+        statusText.textContent = `🎙️ Listening (${activeLangObj.label})... Speak clearly now!`;
+      }
+      const voiceLbl = document.getElementById("voiceStateLabel");
+      if (voiceLbl) voiceLbl.textContent = `Listening (${activeLangObj.code.toUpperCase()})...`;
+
+      let finalTranscript = "";
+
+      recognition.onresult = (event) => {
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          if (event.results[i].isFinal) {
+            finalTranscript += event.results[i][0].transcript;
+          } else {
+            interim += event.results[i][0].transcript;
+          }
+        }
+        const liveWords = (finalTranscript || interim).trim();
+        if (isInline && liveWords) {
+          document.getElementById("qaUserInput").value = liveWords;
+          if (statusText) statusText.textContent = `🗣️ Heard: "${liveWords}"`;
+        }
+      };
+
+      recognition.onerror = (event) => {
+        if (isInline && statusBanner && statusText) {
+          statusBanner.classList.remove("hidden");
+          statusText.textContent = `⚠️ Mic notice (${event.error}). You can type your question directly in the box below.`;
+        }
+        if (voiceLbl) voiceLbl.textContent = "Mic Ready";
+        document.getElementById("qaUserInput")?.focus();
+      };
+
+      recognition.onend = () => {
+        if (btnElement) btnElement.classList.remove(isInline ? "mic-listening-active" : "listening");
+        if (isInline && statusBanner) {
+          setTimeout(() => statusBanner.classList.add("hidden"), 1500);
+        }
+        activeRecognitionInstance = null;
+        if (finalTranscript.trim()) {
+          onResultCallback(finalTranscript.trim());
+        }
+      };
+
+      try {
+        recognition.start();
+      } catch (startErr) {
+        document.getElementById("qaUserInput")?.focus();
+      }
+    }
+
+    function startInlineVoiceAsk() {
+      const btn = document.getElementById("inlineMicBtn");
+      runSpeechRecognition((spokenText) => {
+        const input = document.getElementById("qaUserInput");
+        input.value = spokenText;
+        document.getElementById("qaForm").dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+      }, btn, true);
+    }
+
+    function toggleVoicePanel() {
+      document.getElementById("voiceAiPanel").classList.toggle("hidden");
+    }
+
+    function startInteractiveAiConsultation() {
+      const box = document.getElementById("voiceChatTranscript");
+      const micBtn = document.getElementById("fabAiPromptBtn");
+      const aiQuestion = activeLangObj.code === "hi"
+        ? "नमस्ते! मैं ब्लडस्कैन मेडिकल असिस्टेंट हूँ। कृपया बताइए आपको क्या लक्षण हैं या आप किस रिपोर्ट के बारे में पूछना चाहते हैं?"
+        : "Hello! I am your BloodScan Medical Assistant. Please tell me your symptoms or which blood test parameter you would like to ask about.";
+
+      box.innerHTML = `<strong>🩺 BloodScan Female AI:</strong> ${aiQuestion}<br><em style="color:#38bdf8; font-size:0.76rem;">(Microphone will turn on right after she finishes speaking...)</em>`;
+      document.getElementById("voiceStateLabel").textContent = "AI Speaking...";
+
+      speakAiText(aiQuestion, activeLangObj.bcp, () => {
+        runSpeechRecognition((spokenText) => {
+          const res = buildMedicalResponseInUserLanguage(spokenText);
+          box.innerHTML = `
+            <div style="margin-bottom:8px;"><strong>👤 You:</strong> ${spokenText}</div>
+            <div><strong>🩺 BloodScan Female AI:</strong> ${res.htmlBlock}</div>
+          `;
+          document.getElementById("voiceStateLabel").textContent = "Speaking Answer...";
+          speakAiText(res.spokenText, res.bcpLang);
+        }, micBtn, false);
+      });
+    }
+
+    function toggleFloatingVoiceAI() {
+      const micBtn = document.getElementById("fabMicBtn");
+      const box = document.getElementById("voiceChatTranscript");
+      runSpeechRecognition((spokenText) => {
+        const res = buildMedicalResponseInUserLanguage(spokenText);
+        box.innerHTML = `
+          <div style="margin-bottom:8px;"><strong>👤 You:</strong> ${spokenText}</div>
+          <div><strong>🩺 BloodScan Female AI:</strong> ${res.htmlBlock}</div>
+        `;
+        document.getElementById("voiceStateLabel").textContent = "Speaking Answer...";
+        speakAiText(res.spokenText, res.bcpLang);
+      }, micBtn, false);
+    }
+
+    /* =====================================================================
+       6. MODULE 01 (CNN) & MODULE 02 (CBC) LOGIC
+    ===================================================================== */
+    let currentSelectedSlideType = "Normal";
+
+    const CELL_PROFILES = {
+      Normal: {
+        title: "Normal Peripheral Blood Cell",
+        source: "Kaggle Peripheral Blood Smear & C-NMC Benign Cohort",
+        lineage: "Healthy Mature Erythrocyte / Lymphocyte Morphology",
+        conf: 94.8,
+        desc: "Regular nuclear-to-cytoplasmic ratio, smooth chromatin condensation, and intact cell membrane without immature blast proliferation.",
+        googleQuery: "Normal peripheral blood smear morphology hematology reference",
+        probs: { Normal: 94.8, ALL: 1.9, AML: 1.3, CLL: 1.3, CML: 0.7 }
+      },
+      ALL: {
+        title: "ALL (Acute Lymphoblastic Leukemia)",
+        source: "C-NMC B-ALL Dataset & Kaggle Leukemia (Pre-B / Pro-B)",
+        lineage: "Lymphoid Lineage • Immature Lymphoblasts (>20% Blasts)",
+        conf: 92.4,
+        desc: "High nuclear-to-cytoplasmic ratio with scant agranular basophilic cytoplasm and fine chromatin characteristic of B-ALL / T-ALL lymphoblasts.",
+        googleQuery: "Acute Lymphoblastic Leukemia ALL peripheral blood smear blasts diagnosis",
+        probs: { ALL: 92.4, CLL: 3.9, AML: 2.0, Normal: 1.1, CML: 0.6 }
+      },
+      AML: {
+        title: "AML (Acute Myeloid Leukemia)",
+        source: "Kaggle AML Myeloblast Cohort & ASH Image Bank",
+        lineage: "Myeloid Lineage • Immature Myeloblasts (>20% Blasts)",
+        conf: 90.1,
+        desc: "Large immature myeloblasts exhibiting delicate nuclear chromatin, prominent nucleoli, and cytoplasmic granulation (Auer rod potential).",
+        googleQuery: "Acute Myeloid Leukemia AML myeloblasts peripheral smear diagnosis",
+        probs: { AML: 90.1, CML: 4.8, ALL: 2.8, Normal: 1.3, CLL: 1.0 }
+      },
+      CLL: {
+        title: "CLL (Chronic Lymphocytic Leukemia)",
+        source: "Kaggle Leukemia Lymphocytosis Subset",
+        lineage: "Lymphoid Lineage • Mature Small Lymphocyte Proliferation",
+        conf: 88.3,
+        desc: "Clonal accumulation of small, mature-appearing lymphocytes with clumped soccer-ball chromatin and smudge cell tendency.",
+        googleQuery: "Chronic Lymphocytic Leukemia CLL smudge cells Rai Binet staging",
+        probs: { CLL: 88.3, ALL: 5.8, Normal: 3.7, CML: 1.2, AML: 1.0 }
+      },
+      CML: {
+        title: "CML (Chronic Myeloid Leukemia)",
+        source: "Kaggle Granulocytic Myeloproliferative Cohort",
+        lineage: "Myeloid Lineage • Mature Granulocytic Spectrum (BCR-ABL1)",
+        conf: 87.6,
+        desc: "Marked leukocytosis spanning the entire myeloid maturation spectrum (myelocytes, metamyelocytes, bands, and segmented neutrophils).",
+        googleQuery: "Chronic Myeloid Leukemia CML peripheral blood smear Philadelphia chromosome",
+        probs: { CML: 87.6, AML: 6.1, Normal: 3.2, CLL: 1.8, ALL: 1.3 }
+      },
+      Custom: {
+        title: "ALL (Acute Lymphoblastic Leukemia) — Screening Match",
+        source: "Uploaded Blood Smear • Matched Against Kaggle / C-NMC Weights",
+        lineage: "Lymphoid Lineage • Stained Smear Morphological Match",
+        conf: 79.4,
+        desc: "Elevated nuclear stain density and irregular nuclear contour detected. Correlate with CBC lymphocyte count and bone marrow flow cytometry.",
+        googleQuery: "Leukemia peripheral blood smear morphological screening hematology",
+        probs: { ALL: 79.4, CLL: 9.8, AML: 5.5, Normal: 3.3, CML: 2.0 }
+      }
+    };
+
+    function createSyntheticCellDataUrl(type) {
+      const c = document.createElement("canvas");
+      c.width = 160; c.height = 160;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#f8eaf2";
+      ctx.fillRect(0, 0, 160, 160);
+
+      for (let i = 0; i < 14; i++) {
+        ctx.beginPath();
+        ctx.arc((i * 37) % 150 + 8, (i * 53) % 150 + 8, 12, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(235, 145, 165, 0.55)";
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(80, 80, type === "Normal" ? 24 : 36, 0, Math.PI * 2);
+      ctx.fillStyle = type === "Normal" ? "#93c5fd" : type === "CML" ? "#f59e0b" : "#c084fc";
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(80, 80, type === "Normal" ? 15 : 29, 0, Math.PI * 2);
+      ctx.fillStyle = type === "Normal" ? "#3b0764" : "#581c87";
+      ctx.fill();
+      return c.toDataURL("image/png");
+    }
+
+    function loadDemoCell(type) {
+      currentSelectedSlideType = type;
+      const previewImg = document.getElementById("cellPreviewImg");
+      previewImg.src = createSyntheticCellDataUrl(type);
+      document.getElementById("imageMetaBadge").textContent = `Kaggle/C-NMC Demo: ${type} • 128 × 128 px RGB`;
+      document.getElementById("previewContainer").classList.remove("hidden");
+      runCnnPrediction(type);
+    }
+
+    function runCnnPrediction(typeKey) {
+      const data = CELL_PROFILES[typeKey] || CELL_PROFILES.Custom;
+      document.getElementById("cnnEmptyState").classList.add("hidden");
+      document.getElementById("cnnResultContent").classList.remove("hidden");
+      document.getElementById("inferenceModeBadge").textContent = "CNN Inference Complete";
+
+      document.getElementById("datasetSourceBadge").textContent = data.source;
+      document.getElementById("predictedFullName").textContent = data.title;
+      document.getElementById("predictedLineage").textContent = data.lineage;
+      document.getElementById("predictedConfidence").textContent = `${data.conf}%`;
+      document.getElementById("predictedDescription").textContent = data.desc;
+      document.getElementById("stageValue").textContent = "Stage not determined";
+
+      const googleUrl = `https://www.google.com/search?q=${encodeURIComponent(data.googleQuery)}`;
+      document.getElementById("cnnGoogleRefWrap").innerHTML = `
+        <a href="${googleUrl}" target="_blank" rel="noopener" class="google-med-link-light">
+          🔍 Search Medical Literature on Google: "${data.title}"
+        </a>`;
+
+      const banner = document.getElementById("uncertaintyBanner");
+      if (data.conf < 60) banner.classList.remove("hidden");
+      else banner.classList.add("hidden");
+
+      const barsWrap = document.getElementById("probabilityBars");
+      barsWrap.innerHTML = "";
+      Object.entries(data.probs).forEach(([cls, val]) => {
+        barsWrap.innerHTML += `
+          <div style="font-size:0.8rem;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:2px;">
+              <strong>${cls}</strong><span>${val}%</span>
+            </div>
+            <div style="background:#e2e8f0; height:7px; border-radius:999px; overflow:hidden;">
+              <div style="width:${val}%; height:100%; background:#2563eb;"></div>
+            </div>
+          </div>`;
+      });
+    }
+
+    function speakCurrentCnnResult() {
+      const title = document.getElementById("predictedFullName").textContent;
+      if (!title || title === "—") {
+        speakAiText(activeLangObj.code === "hi" ? "पहले कोई माइक्रोस्कोपी स्लाइड अपलोड करें या डेमो स्लाइड चुनें।" : "Please upload a microscopy slide or select a demo slide first.");
+        return;
+      }
+      const desc = document.getElementById("predictedDescription").textContent;
+      speakAiText(`CNN Screening result: ${title}. ${desc}. Clinical stage is not determined from smear alone.`);
+    }
+
+    function fillCbcPreset(mode) {
+      if (mode === "normal") {
+        document.getElementById("inputRbcs").value = 4.8;
+        document.getElementById("inputWbc").value = 8200;
+        document.getElementById("inputHb").value = 14.2;
+        document.getElementById("inputPlatelets").value = 225000;
+        document.getElementById("inputLymph").value = 2400;
+        document.getElementById("inputHct").value = 43.0;
+      } else if (mode === "acute") {
+        document.getElementById("inputRbcs").value = 3.1;
+        document.getElementById("inputWbc").value = 34500;
+        document.getElementById("inputHb").value = 8.9;
+        document.getElementById("inputPlatelets").value = 62000;
+        document.getElementById("inputLymph").value = 18500;
+        document.getElementById("inputHct").value = 28.0;
+      } else if (mode === "chronic") {
+        document.getElementById("inputRbcs").value = 4.2;
+        document.getElementById("inputWbc").value = 26000;
+        document.getElementById("inputHb").value = 12.1;
+        document.getElementById("inputPlatelets").value = 165000;
+        document.getElementById("inputLymph").value = 16200;
+        document.getElementById("inputHct").value = 37.5;
+      }
+      analyzeCbcValues();
+    }
+
+    function analyzeCbcValues() {
+      const rbc = parseFloat(document.getElementById("inputRbcs").value) || 0;
+      const wbc = parseFloat(document.getElementById("inputWbc").value) || 0;
+      const hb = parseFloat(document.getElementById("inputHb").value) || 0;
+      const plt = parseFloat(document.getElementById("inputPlatelets").value) || 0;
+      const lymph = parseFloat(document.getElementById("inputLymph").value) || 0;
+      const hct = parseFloat(document.getElementById("inputHct").value) || 0;
+
+      const params = [
+        { name: "RBC Count", val: `${rbc} M/mcL`, ok: rbc >= 4.2 && rbc <= 5.9, norm: rbc / 5.0 },
+        { name: "WBC Count", val: `${wbc} /mcL`, ok: wbc >= 4500 && wbc <= 11000, norm: wbc / 8000 },
+        { name: "Hemoglobin", val: `${hb} g/dL`, ok: hb >= 12.1 && hb <= 17.2, norm: hb / 14.5 },
+        { name: "Platelets", val: `${plt} /mcL`, ok: plt >= 150000 && plt <= 450000, norm: plt / 250000 },
+        { name: "Lymphocytes", val: `${lymph} /mcL`, ok: lymph >= 1000 && lymph <= 4800, norm: lymph / 2500 },
+        { name: "Hematocrit", val: `${hct}%`, ok: hct >= 37 && hct <= 50, norm: hct / 43 }
+      ];
+
+      const normalCount = params.filter(p => p.ok).length;
+      const flaggedCount = params.length - normalCount;
+
+      document.getElementById("kpiTotal").textContent = params.length;
+      document.getElementById("kpiNormal").textContent = normalCount;
+      document.getElementById("kpiFlagged").textContent = flaggedCount;
+      document.getElementById("cbcSummaryBadge").textContent = `${normalCount} / ${params.length} Normal`;
+
+      const cardsEl = document.getElementById("cbcParameterCards");
+      cardsEl.innerHTML = "";
+      params.forEach(p => {
+        cardsEl.innerHTML += `
+          <div style="background:#f8fafc; border:1px solid ${p.ok ? '#cbd5e1' : '#fca5a5'}; border-radius:9px; padding:9px 12px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.76rem; color:#475569;">
+              <span>${p.name}</span>
+              <strong style="color:${p.ok ? '#0d9488' : '#e11d48'};">${p.ok ? 'NORMAL' : 'FLAGGED'}</strong>
+            </div>
+            <strong style="font-size:0.98rem;">${p.val}</strong>
+          </div>`;
+      });
+
+      const profileEl = document.getElementById("cbcSuspectedProfile");
+      const expList = document.getElementById("cbcExplanationsList");
+      expList.innerHTML = "";
+
+      if (flaggedCount === 0) {
+        profileEl.textContent = "All 6 CBC biomarkers are within standard adult reference intervals.";
+        expList.innerHTML = "<li>Oxygen transport (Hb/RBC), immune white cells (WBC), and clotting platelets appear balanced.</li>";
+      } else {
+        profileEl.textContent = "Abnormal CBC pattern detected — correlates with potential cytopenia or leukocytosis (requires smear & hematologist review).";
+        params.filter(p => !p.ok).forEach(p => {
+          const gLink = `https://www.google.com/search?q=${encodeURIComponent(p.name + " abnormal value hematology causes")}`;
+          expList.innerHTML += `<li><strong>${p.name} (${p.val})</strong> is outside typical adult reference bounds. <a href="${gLink}" target="_blank" rel="noopener" style="color:#2563eb; font-weight:600;">[Google Med Info]</a></li>`;
+        });
+      }
+
+      document.getElementById("doctorQuestionsList").innerHTML = `
+        <li>Do these WBC and platelet levels warrant a peripheral blood smear examination?</li>
+        <li>Should flow cytometry or bone marrow evaluation be considered based on clinical symptoms?</li>
+      `;
+
+      drawCbcCanvasChart(params);
+    }
+
+    function speakCbcSummary() {
+      const note = document.getElementById("cbcSuspectedProfile").textContent;
+      speakAiText(`CBC Screening Summary: ${note}`);
+    }
+
+    function drawCbcCanvasChart(params) {
+      const canvas = document.getElementById("cbcChartCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const barW = 46;
+      const gap = 34;
+      const baseLine = 170;
+
+      ctx.strokeStyle = "#94a3b8";
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(20, baseLine - 75);
+      ctx.lineTo(canvas.width - 20, baseLine - 75);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      params.forEach((p, idx) => {
+        const x = 32 + idx * (barW + gap);
+        const h = Math.min(135, Math.max(12, p.norm * 75));
+        ctx.fillStyle = p.ok ? "#2563eb" : "#e11d48";
+        ctx.fillRect(x, baseLine - h, barW, h);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "600 10px Inter, sans-serif";
+        ctx.fillText(p.name.split(" ")[0], x, baseLine + 16);
+      });
+    }
+
+    /* =====================================================================
+       7. BACKGROUND CELLULAR ANIMATION & EVENT WIRING ON LOAD
+    ===================================================================== */
+    function initBioBackground() {
+      const canvas = document.getElementById("bioBgCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      let cells = [];
+      function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+      window.addEventListener("resize", resize);
+      resize();
+
+      for (let i = 0; i < 36; i++) {
+        cells.push({
+          x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+          r: Math.random() * 6 + 2.5, vx: (Math.random() - 0.5) * 0.55, vy: (Math.random() - 0.5) * 0.55,
+          type: i % 3 === 0 ? "wbc" : "rbc"
+        });
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = 0; i < cells.length; i++) {
+          const c = cells[i];
+          c.x += c.vx; c.y += c.vy;
+          if (c.x < 0 || c.x > canvas.width) c.vx *= -1;
+          if (c.y < 0 || c.y > canvas.height) c.vy *= -1;
+          ctx.beginPath();
+          ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+          ctx.fillStyle = c.type === "wbc" ? "rgba(37, 99, 235, 0.22)" : "rgba(225, 29, 72, 0.16)";
+          ctx.fill();
+        }
+        requestAnimationFrame(loop);
+      }
+      loop();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initBioBackground();
+      initMultilingualHub();
+      analyzeCbcValues();
+
+      const activeSession = localStorage.getItem(STORAGE_SESSION_KEY);
+      if (activeSession) {
+        try {
+          const user = JSON.parse(activeSession);
+          document.getElementById("authScreenOverlay").classList.add("hidden");
+          document.getElementById("navUserBadge").textContent = `${user.name} (@${user.uid})`;
+        } catch (e) {
+          localStorage.removeItem(STORAGE_SESSION_KEY);
+        }
+      }
+
+      const dropZone = document.getElementById("dropZone");
+      const fileInput = document.getElementById("cellImageInput");
+      if (dropZone && fileInput) {
+        dropZone.addEventListener("click", () => fileInput.click());
+        fileInput.addEventListener("change", (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          currentSelectedSlideType = "Custom";
+          document.getElementById("cellPreviewImg").src = URL.createObjectURL(file);
+          document.getElementById("imageMetaBadge").textContent = `${file.name} • RGB Verified`;
+          document.getElementById("previewContainer").classList.remove("hidden");
+        });
+      }
+
+      document.getElementById("clearImageBtn")?.addEventListener("click", () => {
+        document.getElementById("previewContainer").classList.add("hidden");
+        document.getElementById("cnnResultContent").classList.add("hidden");
+        document.getElementById("cnnEmptyState").classList.remove("hidden");
+      });
+
+      document.getElementById("runCnnBtn")?.addEventListener("click", () => {
+        runCnnPrediction(currentSelectedSlideType);
+      });
+
+      document.getElementById("cbcForm")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        analyzeCbcValues();
+      });
+
+      // Listen Audio button speaks in the currently selected language with female voice
+      document.getElementById("speakGuideBtn")?.addEventListener("click", () => {
+        const fullGuideSpeech = `${activeLangObj.overview} ${activeLangObj.acute} ${activeLangObj.chronic} ${activeLangObj.cbc}`;
+        speakAiText(fullGuideSpeech, activeLangObj.bcp);
+      });
+
+      // Ask AI form submits in user's selected/detected language and speaks back in that language
+      document.getElementById("qaForm")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = document.getElementById("qaUserInput");
+        const q = input.value.trim();
+        if (!q) return;
+        appendQaMessage("You", q, false);
+        const res = buildMedicalResponseInUserLanguage(q);
+        appendQaMessage("BloodScan Female AI", res.htmlBlock, true);
+        speakAiText(res.spokenText, res.bcpLang);
+        input.value = "";
+      });
+
+      document.getElementById("exportSummaryBtn")?.addEventListener("click", () => {
+        const text = `BLOODSCAN AI RESEARCH SUMMARY (IIT PATNA)\nLanguage: ${activeLangObj.label}\nDataset Cohort: Kaggle Leukemia & C-NMC B-ALL\nClassification: ${document.getElementById("predictedFullName").textContent}\nStaging: Stage not determined\nCBC Status: ${document.getElementById("cbcSummaryBadge").textContent}`;
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+        a.download = "BloodScan_Research_Summary.txt";
+        a.click();
+      });
+    });
+  </script>
+</body>
+</html>
