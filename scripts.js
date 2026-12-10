@@ -1,376 +1,1202 @@
-let aiEngineActive = true;
-let currentLang = "en";
-const API_BASE = window.location.protocol === "file:" ? "http://127.0.0.1:5000" : "";
-
-const LANGUAGE_GUIDES = {
-  en: {
-    name: "English",
-    text: "Blood cancers (ALL, AML, CLL, CML, Lymphoma) affect bone marrow and immune cells. This CNN & CBC model screens suspicious blood patterns for academic research. Always consult a certified hematologist."
-  },
-  hi: {
-    name: "हिन्दी (Hindi)",
-    text: "ब्लड कैंसर (ALL, AML, CLL, CML, लिम्फोमा) अस्थि मज्जा और प्रतिरक्षा कोशिकाओं को प्रभावित करता है। यह AI मॉडल शोध के लिए रक्त कोशिकाओं और CBC रिपोर्ट की जांच करता है। सटीक निदान के लिए डॉक्टर से परामर्श लें।"
-  },
-  bn: {
-    name: "বাংলা (Bengali)",
-    text: "ব্লাড ক্যান্সার (ALL, AML, CLL, CML) অস্থিমজ্জা এবং রোগ প্রতিরোধক কোষকে প্রভাবিত করে। এই AI সিস্টেম গবেষণার উদ্দেশ্যে রক্তের কোষ ও CBC রিপোর্ট বিশ্লেষণ করে।"
-  },
-  te: {
-    name: "తెలుగు (Telugu)",
-    text: "బ్లడ్ క్యాన్సర్ (ALL, AML, CLL, CML) ఎముక మజ్జ మరియు రోగనిరోధక కణాలను ప్రభావితం చేస్తుంది. ఈ AI సాధనం పరిశోధన కోసం రక్త కణాలు మరియు CBC నివేదికలను విశ్లేషిస్తుంది."
-  },
-  mr: {
-    name: "मराठी (Marathi)",
-    text: "रक्ताचा कर्करोग (ALL, AML, CLL, CML) अस्थिमज्जा आणि रोगप्रतिकारक पेशींवर परिणाम करतो. हे AI मॉडेल संशोधनासाठी रक्तपेशी आणि CBC अहवालाची तपासणी करते."
-  },
-  ta: {
-    name: "தமிழ் (Tamil)",
-    text: "இரத்தப் புற்றுநோய் (ALL, AML, CLL, CML) எலும்பு மஜ்ஜை மற்றும் நோய் எதிர்ப்பு செல்களை பாதிக்கிறது. இந்த AI கருவி ஆராய்ச்சிக்காக இரத்த அணுக்கள் மற்றும் CBC அறிக்கையை பகுப்பாய்வு செய்கிறது."
-  },
-  ur: {
-    name: "اردو (Urdu)",
-    text: "بلڈ کینسر (ALL, AML, CLL, CML) ہڈیوں کے گودے اور مدافعتی خلیات کو متاثر کرتا ہے۔ یہ AI نظام تحقیق کے لیے خون کے خلیات اور CBC رپورٹ کا تجزیہ کرتا ہے۔"
-  },
-  gu: {
-    name: "ગુજરાતી (Gujarati)",
-    text: "બ્લડ કેન્સર (ALL, AML, CLL, CML) અસ્થિમજ્જા અને રોગપ્રતિકારક કોષોને અસર કરે છે. આ AI મોડેલ સંશોધન માટે રક્તકણો અને CBC રિપોર્ટની તપાસ કરે છે."
-  },
-  kn: {
-    name: "ಕನ್ನಡ (Kannada)",
-    text: "ರಕ್ತದ ಕ್ಯಾನ್ಸರ್ (ALL, AML, CLL, CML) ಮೂಳೆ ಮಜ್ಜೆ ಮತ್ತು ರೋಗನಿರೋಧಕ ಕೋಶಗಳ ಮೇಲೆ ಪರಿಣಾಮ ಬೀರುತ್ತದೆ. ಈ AI ಉಪಕರಣವು ಸಂಶೋಧನೆಗಾಗಿ ರಕ್ತ ಕಣಗಳು ಮತ್ತು CBC ವರದಿಯನ್ನು ವಿಶ್ಲೇಷಿಸುತ್ತದೆ."
-  },
-  or: {
-    name: "ଓଡ଼ିଆ (Odia)",
-    text: "ବ୍ଲଡ୍ କ୍ୟାନସର (ALL, AML, CLL, CML) ଅସ୍ଥିମଜ୍ଜା ଏବଂ ରୋଗ ପ୍ରତିରୋଧକ କୋଷକୁ ପ୍ରଭାବିତ କରେ। ଏହି AI ମଡେଲ୍ ଗବେଷଣା ପାଇଁ ରକ୍ତ କୋଷ ଏବଂ CBC ରିପୋର୍ଟ ଯାଞ୍ଚ କରେ।"
-  },
-  ml: {
-    name: "മലയാളം (Malayalam)",
-    text: "രക്താർബുദം (ALL, AML, CLL, CML) അസ്ഥിമജ്ജയെയും പ്രതിരോധ കോശങ്ങളെയും ബാധിക്കുന്നു. ഗവേഷണ ആവശ്യങ്ങൾക്കായി ഈ AI മോഡൽ രക്തകോശങ്ങളെയും CBC റിപ്പോർട്ടിനെയും വിശകലനം ചെയ്യുന്നു."
-  },
-  pa: {
-    name: "ਪੰਜਾਬੀ (Punjabi)",
-    text: "ਬਲੱਡ ਕੈਂਸਰ (ALL, AML, CLL, CML) ਬੋਨ ਮੈਰੋ ਅਤੇ ਇਮਿਊਨ ਸੈੱਲਾਂ ਨੂੰ ਪ੍ਰਭਾਵਿਤ ਕਰਦਾ ਹੈ। ਇਹ AI ਮਾਡਲ ਖੋਜ ਲਈ ਖੂਨ ਦੇ ਸੈੱਲਾਂ ਅਤੇ CBC ਰਿਪੋਰਟ ਦੀ ਜਾਂਚ ਕਰਦਾ ਹੈ।"
-  },
-  as: {
-    name: "অসমীয়া (Assamese)",
-    text: "ব্লাড কেন্সাৰে (ALL, AML, CLL, CML) অস্থিমজ্জা আৰু ৰোগ প্ৰতিৰোধক কোষত প্ৰভাৱ পেলায়। এই AI সঁজুলিটোৱে গৱেষণাৰ বাবে তেজৰ কোষ আৰু CBC ৰিপৰ্ট পৰীক্ষা কৰে।"
-  },
-  mai: {
-    name: "मैथिली (Maithili)",
-    text: "ब्लड कैंसर (ALL, AML, CLL, CML) अस्थि मज्जा आ प्रतिरक्षा कोशिका केँ प्रभावित करैत अछि। ई AI मॉडल शोध लेल रक्त कोशिका आ CBC रिपोर्टक जाँच करैत अछि।"
-  },
-  sat: {
-    name: "ᱥᱟᱱᱛᱟᱲᱤ (Santali)",
-    text: "ᱵᱞᱟᱰ ᱠᱮᱱᱥᱟᱨ (ALL, AML, CLL, CML) ᱫᱚ ᱡᱟᱝ ᱨᱮᱱᱟᱜ ᱢᱚᱡᱽᱡᱟ ᱟᱨ ᱢᱟᱭᱟᱢ ᱠᱚᱥᱤᱠᱟ ᱠᱚᱭ ᱮᱥᱮᱫᱟ ᱾ ᱱᱚᱣᱟ AI ᱢᱚᱰᱮᱞ ᱫᱚ ᱠᱷᱚᱸᱫᱽᱨᱚᱸᱫᱽ ᱞᱟᱹᱜᱤᱫ CBC ᱨᱤᱯᱚᱨᱴ ᱮ ᱧᱮᱞᱟ ᱾"
-  },
-  ks: {
-    name: "کٲشُر (Kashmiri)",
-    text: "بلڈ کینسر (ALL, AML, CLL, CML) چھُ ہڈین ہٕنٛدِس گودَس تہٕ خوٗنٕکؠن خلیاتن متٲثر کران۔ یہِ AI ماڈل چھُ تحقیق خٲطرٕ CBC رپورٹُک تجزیہ کران۔"
-  },
-  ne: {
-    name: "नेपाली (Nepali)",
-    text: "रक्त क्यान्सर (ALL, AML, CLL, CML) ले बोन म्यारो र प्रतिरक्षा कोषहरूलाई असर गर्छ। यो AI मोडेलले अनुसन्धानका लागि रक्त कोष र CBC रिपोर्टको विश्लेषण गर्दछ।"
-  },
-  kok: {
-    name: "कोंकणी (Konkani)",
-    text: "रगताचो कॅन्सर (ALL, AML, CLL, CML) अस्थिमज्जा आनी रोगप्रतिकारक पेशींचेर परिणाम करता. हें AI मॉडेल संशोधनाखातीर CBC अहवालाची तपासणी करता."
-  },
-  sd: {
-    name: "سنڌي (Sindhi)",
-    text: "بلڊ ڪينسر (ALL, AML, CLL, CML) هڏن جي گودي ۽ رت جي گهرڙن کي متاثر ڪري ٿو. هي AI ماڊل تحقيق لاءِ CBC رپورٽ جو تجزيو ڪري ٿو."
-  },
-  doi: {
-    name: "डोगरी (Dogri)",
-    text: "ब्लड कैंसर (ALL, AML, CLL, CML) बोन मैरो ते प्रतिरक्षा कोशिकाएं गी प्रभावित करदा ऐ। एह् AI मॉडल शोध लेई CBC रिपोर्ट दी जांच करदा ऐ।"
-  },
-  mni: {
-    name: "ꯃꯩꯇꯩꯂꯣꯟ (Manipuri)",
-    text: "ꯕ꯭ꯂꯗ ꯀꯦꯟꯁꯔ (ALL, AML, CLL, CML) ꯅꯥ ꯕꯣꯟ ꯃꯦꯔꯣ ꯑꯃꯁꯨꯡ ꯏꯝꯃ꯭ꯌꯨꯟ ꯁꯦꯂꯁꯤꯡꯗꯥ ꯑꯀꯥꯌꯕꯥ ꯄꯤ꯫ AI ꯃꯣꯗꯦꯜ ꯑꯁꯤꯅꯥ ꯔꯤꯁꯔꯆꯀꯤꯗꯃꯛ CBC ꯔꯤꯄꯣꯔꯠ ꯌꯦꯡꯁꯤꯜꯂꯤ꯫"
-  },
-  brx: {
-    name: "बड़ो (Bodo)",
-    text: "ब्लाड केन्सार (ALL, AML, CLL, CML) आ बोन मेरो आरो थैनि सेलफोरखौ खहा खालामो। बे AI मडेलआ बिजिरनायनि थाखाय CBC रिपर्टखौ नायबिजिरो।"
-  },
-  sa: {
-    name: "संस्कृतम् (Sanskrit)",
-    text: "रक्तार्बुदः (ALL, AML, CLL, CML) अस्थिमज्जां प्रतिरक्षाकोशिकाश्च प्रभावयति। इदम् AI तन्त्रम् अनुसन्धानार्थं रक्तकोशिकानां CBC-विवरणस्य च परीक्षणं करोति।"
-  }
-};
-
-// --- Helper for Local Fallback User Store ---
-function getLocalUsers() {
-  return JSON.parse(localStorage.getItem("bloodscan_local_users") || '{"admin":{"fullname":"Abhishek Kumar","password":"1234"}}');
+:root {
+  --bg-page: #f8fafc;
+  --surface: #ffffff;
+  --surface-subtle: #f1f5f9;
+  --navy-900: #0f172a;
+  --navy-800: #1e293b;
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --text-light: #64748b;
+  --border: #e2e8f0;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-soft: #eff6ff;
+  --teal: #0d9488;
+  --teal-soft: #f0fdfa;
+  --crimson: #e11d48;
+  --crimson-soft: #fff1f2;
+  --amber: #d97706;
+  --amber-soft: #fffbeb;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 8px 24px -4px rgba(15, 23, 42, 0.07);
 }
 
-function saveLocalUser(userid, fullname, password) {
-  const users = getLocalUsers();
-  users[userid] = { fullname, password };
-  localStorage.setItem("bloodscan_local_users", JSON.stringify(users));
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
-// --- Authentication Logic (Server + Local Fallback) ---
-function switchAuthTab(mode) {
-  document.getElementById("tabLogin").classList.toggle("active", mode === "login");
-  document.getElementById("tabRegister").classList.toggle("active", mode === "register");
-  document.getElementById("loginForm").classList.toggle("hidden", mode !== "login");
-  document.getElementById("registerForm").classList.toggle("hidden", mode !== "register");
-  document.getElementById("authMessage").textContent = "";
+body {
+  position: relative;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
 }
 
-async function handleRegister(e) {
-  e.preventDefault();
-  const fullname = document.getElementById("regFullName").value.trim();
-  const userid = document.getElementById("regUserId").value.trim().toLowerCase();
-  const password = document.getElementById("regPassword").value.trim();
-  const msgEl = document.getElementById("authMessage");
-
-  if (password.length < 4) {
-    msgEl.style.color = "#f43f5e";
-    msgEl.textContent = "Password kam se kam 4 characters ka rakhein.";
-    return;
-  }
-
-  // Local storage mein bhi backup save kar lein
-  saveLocalUser(userid, fullname, password);
-
-  try {
-    const res = await fetch(`${API_BASE}/api/register`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ fullname, userid, password })
-    });
-    const data = await res.json();
-    msgEl.style.color = data.status === "success" ? "#10b981" : "#f43f5e";
-    msgEl.textContent = data.message;
-
-    if (data.status === "success") {
-      document.getElementById("loginUserId").value = userid;
-      setTimeout(() => switchAuthTab("login"), 900);
-    }
-  } catch (err) {
-    // Agar Python server abhi band hai toh local mode se account bana dein
-    msgEl.style.color = "#10b981";
-    msgEl.textContent = "Account created (Local Mode)! Ab Login karein.";
-    document.getElementById("loginUserId").value = userid;
-    setTimeout(() => switchAuthTab("login"), 900);
-  }
+#bioBgCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
 }
 
-async function handleLogin(e) {
-  e.preventDefault();
-  const userid = document.getElementById("loginUserId").value.trim().toLowerCase();
-  const password = document.getElementById("loginPassword").value.trim();
-  const msgEl = document.getElementById("authMessage");
-
-  msgEl.style.color = "#38bdf8";
-  msgEl.textContent = "Verifying credentials...";
-
-  try {
-    const res = await fetch(`${API_BASE}/api/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ userid, password })
-    });
-    const data = await res.json();
-
-    if (data.status === "success") {
-      localStorage.setItem("bloodscan_active_user", JSON.stringify(data));
-      unlockDashboard(data);
-    } else {
-      msgEl.style.color = "#f43f5e";
-      msgEl.textContent = data.message;
-    }
-  } catch (err) {
-    // Fallback agar Python server offline ho
-    const localUsers = getLocalUsers();
-    if (localUsers[userid] && localUsers[userid].password === password) {
-      const userObj = { userid, fullname: localUsers[userid].fullname };
-      localStorage.setItem("bloodscan_active_user", JSON.stringify(userObj));
-      unlockDashboard(userObj);
-    } else {
-      msgEl.style.color = "#f43f5e";
-      msgEl.textContent = "Server offline hai ya galat ID/Password hai. Pehle 'First-Time Sign Up' karein.";
-    }
-  }
+.top-notice, .navbar, .hero, .main-content, .footer {
+  position: relative;
+  z-index: 2;
 }
 
-function unlockDashboard(user) {
-  document.getElementById("authMessage").textContent = "";
-  document.getElementById("authOverlay").classList.add("hidden");
-  document.getElementById("appShell").classList.remove("hidden");
-  document.getElementById("displayUserName").textContent = `${user.fullname} (${user.userid})`;
+.container {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 0 24px;
 }
 
-function handleLogout() {
-  localStorage.removeItem("bloodscan_active_user");
-  document.getElementById("appShell").classList.add("hidden");
-  document.getElementById("authOverlay").classList.remove("hidden");
-  document.getElementById("loginPassword").value = "";
+.hidden { display: none !important; }
+.mt-12 { margin-top: 12px; }
+.mt-16 { margin-top: 16px; }
+.mb-10 { margin-bottom: 10px; }
+.muted-text { font-size: 13px; color: var(--text-light); }
+
+/* --- Fullscreen Login / Recovery Overlay --- */
+.auth-screen-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: radial-gradient(circle at 20% 25%, rgba(15, 23, 42, 0.92), rgba(5, 8, 17, 0.97));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  overflow-y: auto;
 }
 
-window.addEventListener("DOMContentLoaded", () => {
-  const saved = localStorage.getItem("bloodscan_active_user");
-  if (saved) unlockDashboard(JSON.parse(saved));
-  initBackgroundAnimation();
-});
-
-// --- AI Engine ON / STOP Control ---
-function toggleAI() {
-  aiEngineActive = !aiEngineActive;
-  const dot = document.getElementById("aiStatusDot");
-  const label = document.getElementById("aiStatusLabel");
-  const btn = document.getElementById("aiToggleBtn");
-  const analyzeBtn = document.getElementById("analyzeBtn");
-
-  if (aiEngineActive) {
-    dot.className = "status-dot on";
-    label.textContent = "AI Engine: ON";
-    btn.textContent = "STOP AI";
-    btn.className = "btn-toggle on";
-    analyzeBtn.disabled = false;
-    analyzeBtn.style.opacity = "1";
-  } else {
-    dot.className = "status-dot off";
-    label.textContent = "AI Engine: STOPPED";
-    btn.textContent = "START AI";
-    btn.className = "btn-toggle off";
-    analyzeBtn.disabled = true;
-    analyzeBtn.style.opacity = "0.5";
-  }
+.auth-modal-card {
+  width: 100%;
+  max-width: 450px;
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-radius: 18px;
+  padding: 28px;
+  color: #f8fafc;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
 }
 
-// --- 22 Indian Languages Switcher ---
-function changeLanguage(langCode) {
-  currentLang = langCode;
-  const guide = LANGUAGE_GUIDES[langCode] || LANGUAGE_GUIDES.en;
-  document.getElementById("langGuideTitle").textContent = `Disease & Screening Guide (${guide.name}):`;
-  document.getElementById("langGuideText").textContent = guide.text;
+.auth-brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
 }
 
-// --- Image Preview & Screening API ---
-function previewSmear(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const img = document.getElementById("smearPreview");
-  img.src = URL.createObjectURL(file);
-  img.classList.remove("hidden");
-  document.getElementById("uploadPlaceholder").classList.add("hidden");
+.auth-secure-tag {
+  font-size: 0.75rem;
+  color: #94a3b8;
 }
 
-async function runScreening(e) {
-  e.preventDefault();
-  if (!aiEngineActive) {
-    alert("AI Engine is STOPPED. Please turn ON the AI switch in the top bar.");
-    return;
-  }
-
-  const formData = new FormData();
-  formData.append("ai_active", aiEngineActive);
-  formData.append("hb", document.getElementById("hbVal").value);
-  formData.append("wbc", document.getElementById("wbcVal").value);
-  formData.append("lymph", document.getElementById("lymphVal").value);
-  formData.append("platelets", document.getElementById("pltVal").value);
-
-  const fileInput = document.getElementById("smearInput");
-  if (fileInput.files.length > 0) {
-    formData.append("smear_image", fileInput.files[0]);
-  }
-
-  try {
-    const res = await fetch(`${API_BASE}/api/analyze`, { method: "POST", body: formData });
-    const data = await res.json();
-
-    if (data.status !== "success") {
-      alert(data.message);
-      return;
-    }
-
-    document.getElementById("resClass").textContent = data.predicted_class;
-    document.getElementById("resConf").textContent = `Model Confidence: ${data.confidence}%`;
-    document.getElementById("confidenceFill").style.width = `${data.confidence}%`;
-    document.getElementById("resStage").textContent = data.stage_status;
-
-    const list = document.getElementById("cbcFlagsList");
-    list.innerHTML = "";
-    data.cbc_flags.forEach(flag => {
-      const li = document.createElement("li");
-      li.textContent = flag;
-      list.appendChild(li);
-    });
-
-    if (data.chart_base64) {
-      const chartImg = document.getElementById("cbcChartImg");
-      chartImg.src = `data:image/png;base64,${data.chart_base64}`;
-      document.getElementById("chartWrapper").classList.remove("hidden");
-    }
-  } catch (err) {
-    alert("Python backend server connect nahi ho paya. Terminal mein 'python app.py' run karein.");
-  }
+.auth-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.22);
+  color: #60a5fa;
+  border: 1px solid rgba(96, 165, 250, 0.35);
 }
 
-function exportSummary() {
-  const pred = document.getElementById("resClass").textContent;
-  const conf = document.getElementById("resConf").textContent;
-  const stage = document.getElementById("resStage").textContent;
-  const reportText = `BLOOD SCAN AI - RESEARCH SCREENING SUMMARY\nIIT Patna Capstone Project\n-----------------------------------------\nClassification: ${pred}\n${conf}\nStaging Status: ${stage}\nNote: Educational prototype only. Not a clinical diagnosis.`;
-
-  const blob = new Blob([reportText], { type: "text/plain" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "BloodScan_Research_Summary.txt";
-  a.click();
+.auth-modal-card h2 {
+  font-size: 1.55rem;
+  font-weight: 800;
+  margin-bottom: 4px;
+  color: #ffffff;
 }
 
-// --- Animated Cellular Background ---
-function initBackgroundAnimation() {
-  const canvas = document.getElementById("bgCanvas");
-  const ctx = canvas.getContext("2d");
-  let particles = [];
+.auth-sub {
+  font-size: 0.86rem;
+  color: #94a3b8;
+  margin-bottom: 18px;
+}
 
-  function resize() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-  }
-  window.addEventListener("resize", resize);
-  resize();
+.auth-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: rgba(30, 41, 59, 0.85);
+  padding: 5px;
+  border-radius: 10px;
+  margin-bottom: 18px;
+}
 
-  for (let i = 0; i < 45; i++) {
-    particles.push({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      r: Math.random() * 6 + 2,
-      dx: (Math.random() - 0.5) * 0.6,
-      dy: (Math.random() - 0.5) * 0.6,
-      isLeukocyte: i % 4 === 0
-    });
-  }
+.auth-tab-btn {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 8px 6px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: 0.2s;
+}
 
-  function animate() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    particles.forEach((p, idx) => {
-      p.x += p.dx;
-      p.y += p.dy;
-      if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
-      if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
+.auth-tab-btn.active {
+  background: #2563eb;
+  color: #ffffff;
+}
 
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = p.isLeukocyte ? "rgba(56, 189, 248, 0.35)" : "rgba(244, 63, 94, 0.25)";
-      ctx.fill();
+.auth-field {
+  margin-bottom: 13px;
+}
 
-      for (let j = idx + 1; j < particles.length; j++) {
-        const p2 = particles[j];
-        const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
-        if (dist < 110) {
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(p2.x, p2.y);
-          ctx.strokeStyle = `rgba(56, 189, 248, ${0.12 * (1 - dist / 110)})`;
-          ctx.stroke();
-        }
-      }
-    });
-    requestAnimationFrame(animate);
-  }
-  animate();
+.auth-field label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  margin-bottom: 5px;
+}
+
+.auth-field input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid #334155;
+  background: rgba(2, 6, 23, 0.8);
+  color: #f8fafc;
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.auth-field input:focus {
+  border-color: #38bdf8;
+}
+
+.otp-row {
+  display: flex;
+  gap: 8px;
+}
+
+.otp-row input { flex: 1; }
+
+.btn-otp {
+  background: rgba(14, 165, 233, 0.2);
+  border: 1px solid #0ea5e9;
+  color: #7dd3fc;
+  border-radius: 9px;
+  padding: 0 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.auth-links-row {
+  display: flex;
+  justify-content: space-between;
+  margin: 10px 0 16px;
+  font-size: 0.79rem;
+}
+
+.auth-links-row.center-link {
+  justify-content: center;
+  margin-bottom: 0;
+}
+
+.auth-text-link {
+  background: none;
+  border: none;
+  color: #38bdf8;
+  cursor: pointer;
+  text-decoration: underline;
+  font-size: 0.79rem;
+}
+
+.auth-submit-btn {
+  width: 100%;
+  padding: 11px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #2563eb, #0ea5e9);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.auth-feedback {
+  margin-top: 12px;
+  font-size: 0.82rem;
+  text-align: center;
+  min-height: 18px;
+}
+
+/* --- Welcome Splash Screen --- */
+.welcome-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  text-align: center;
+  padding: 20px;
+  animation: fadeInSplash 0.4s ease;
+}
+
+.welcome-pulse-ring {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2563eb, #f43f5e);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  box-shadow: 0 0 40px rgba(56, 189, 248, 0.55);
+  animation: pulseBeat 1.2s infinite;
+}
+
+.welcome-splash h1 {
+  font-size: 2.3rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+  background: linear-gradient(90deg, #ffffff, #38bdf8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.welcome-splash p {
+  color: #94a3b8;
+  font-size: 1rem;
+  margin-bottom: 18px;
+}
+
+.btn-splash-stop {
+  background: rgba(239, 68, 68, 0.22);
+  border: 1px solid #ef4444;
+  color: #fca5a5;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@keyframes pulseBeat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+@keyframes fadeInSplash {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* --- Top Notice & Navbar --- */
+.top-notice {
+  background: var(--navy-900);
+  color: #cbd5e1;
+  font-size: 12px;
+  padding: 8px 0;
+}
+
+.top-notice-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.navbar {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.nav-inner {
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #2563eb, #0d9488);
+  color: #fff;
+  display: grid;
+  place-items: center;
+}
+
+.brand-title {
+  display: block;
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--navy-900);
+}
+
+.badge-pro {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.brand-sub {
+  display: block;
+  font-size: 11.5px;
+  color: var(--text-light);
+}
+
+.nav-links {
+  display: flex;
+  gap: 20px;
+}
+
+.nav-link {
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.nav-link:hover, .nav-link.active {
+  color: var(--primary);
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lang-picker-wrap select {
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--navy-900);
+}
+
+.user-session-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.btn-logout-nav {
+  background: #ef4444;
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.73rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* --- Buttons --- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 14px;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  text-decoration: none;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--primary-hover);
+}
+
+.btn-outline {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--navy-800);
+}
+
+.btn-outline:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: #cbd5e1;
+}
+
+.btn-sm { padding: 8px 14px; font-size: 13px; }
+.btn-xs { padding: 5px 10px; font-size: 12px; }
+.btn-full { width: 100%; }
+
+.btn-stop-audio-inline {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* --- Hero Section --- */
+.hero {
+  background: radial-gradient(circle at top right, #e0f2fe 0%, rgba(248, 250, 252, 0.9) 55%);
+  border-bottom: 1px solid var(--border);
+  padding: 40px 0;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 32px;
+  align-items: center;
+}
+
+.pill-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+
+.hero h1 {
+  font-size: 32px;
+  line-height: 1.22;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+.hero p {
+  color: var(--text-muted);
+  font-size: 15px;
+  margin-bottom: 22px;
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+
+.stat-val {
+  display: block;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.stat-lbl {
+  font-size: 12px;
+  color: var(--text-light);
+}
+
+.hero-guardrail-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: var(--shadow-md);
+}
+
+.hero-guardrail-card h3 {
+  font-size: 16px;
+  margin-bottom: 14px;
+}
+
+.guardrail-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.guardrail-list li {
+  display: flex;
+  gap: 12px;
+}
+
+.guardrail-list p {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin: 2px 0 0;
+}
+
+.g-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.g-blue { background: var(--primary-soft); color: var(--primary); }
+.g-amber { background: var(--amber-soft); color: var(--amber); }
+.g-teal { background: var(--teal-soft); color: var(--teal); }
+
+/* --- Workspace & Cards --- */
+.main-content { padding: 36px 24px 60px; }
+.workspace-section { margin-bottom: 48px; }
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.section-kicker {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--primary);
+  margin-bottom: 4px;
+}
+
+.section-header h2 {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.preset-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.preset-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-light);
+}
+
+.two-col-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.card-header h3 {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.header-btn-group {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.badge-neutral, .badge-info, .badge-success {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.badge-neutral { background: var(--surface-subtle); color: var(--text-muted); }
+.badge-info { background: var(--primary-soft); color: var(--primary); }
+.badge-success { background: var(--teal-soft); color: var(--teal); }
+
+/* --- Drop Zone, Validation Alerts & Preview --- */
+.drop-zone {
+  border: 2px dashed #cbd5e1;
+  border-radius: var(--radius-md);
+  padding: 28px 20px;
+  text-align: center;
+  background: #f8fafc;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.drop-zone:hover, .drop-zone.dragover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.drop-title { font-weight: 600; font-size: 14px; }
+.link-text { color: var(--primary); text-decoration: underline; }
+.drop-hint { font-size: 12px; color: var(--text-light); margin-top: 6px; }
+
+.alert-banner {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+
+.alert-warning {
+  background: var(--amber-soft);
+  border: 1px solid #fde68a;
+  color: #92400e;
+}
+
+.alert-danger {
+  background: var(--crimson-soft);
+  border: 1.5px solid #fda4af;
+  color: #9f1239;
+}
+
+.alert-danger-title {
+  font-weight: 800;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.alert-danger-desc {
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.preview-box {
+  margin-top: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  background: #0f172a;
+  color: #fff;
+}
+
+.preview-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.preview-canvas-wrap {
+  display: flex;
+  justify-content: center;
+  max-height: 220px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.preview-canvas-wrap img {
+  max-height: 210px;
+  width: auto;
+  border-radius: 6px;
+}
+
+/* --- CNN Result Display --- */
+.empty-state {
+  padding: 36px 20px;
+  text-align: center;
+  background: var(--surface-subtle);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.result-highlight {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, #eff6ff 0%, #f0fdfa 100%);
+  border: 1px solid #bfdbfe;
+  margin-bottom: 14px;
+}
+
+.result-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.result-title { font-size: 18px; font-weight: 800; margin: 2px 0; }
+.result-sub { font-size: 12.5px; color: var(--text-muted); }
+
+.conf-badge {
+  background: var(--navy-900);
+  color: #fff;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  text-align: center;
+  min-width: 84px;
+}
+
+.conf-badge span { display: block; font-size: 18px; font-weight: 800; }
+.conf-badge small { font-size: 11px; color: #94a3b8; }
+
+.stage-lock-box {
+  background: #f8fafc;
+  border-left: 4px solid var(--amber);
+  border: 1px solid var(--border);
+  border-left-width: 4px;
+  border-left-color: var(--amber);
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 12px;
+}
+
+.stage-lock-title { font-size: 12.5px; color: var(--text-muted); }
+.stage-lock-val { color: #b45309; font-size: 13.5px; margin-left: 4px; }
+.stage-lock-note { font-size: 12px; color: var(--text-light); margin-top: 4px; }
+.result-desc { font-size: 13.5px; color: var(--text-muted); margin-bottom: 12px; }
+.prob-section h5 { font-size: 13px; margin-bottom: 10px; }
+.prob-bars { display: flex; flex-direction: column; gap: 8px; }
+
+/* --- CBC Analyzer --- */
+.cbc-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.form-group label small { color: var(--text-light); font-weight: 400; }
+
+.form-group input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.form-actions-full { grid-column: span 2; margin-top: 4px; }
+
+.chart-box {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px;
+}
+
+.chart-box h5 { font-size: 12.5px; margin-bottom: 8px; color: var(--text-muted); }
+#cbcChartCanvas { width: 100%; height: auto; display: block; }
+
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.kpi-mini {
+  background: var(--surface-subtle);
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  text-align: center;
+}
+
+.kpi-mini span { display: block; font-size: 11.5px; color: var(--text-light); }
+.kpi-mini strong { font-size: 20px; font-weight: 800; }
+.text-teal { color: var(--teal); }
+.text-crimson { color: var(--crimson); }
+
+.profile-banner {
+  background: var(--primary-soft);
+  border: 1px solid #bfdbfe;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+
+.param-cards-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.insights-box, .doctor-box {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  margin-top: 12px;
+}
+
+.insights-box h5, .doctor-box h5 { font-size: 13px; margin-bottom: 6px; }
+.insights-box ul, .doctor-box ul { padding-left: 18px; font-size: 12.5px; color: var(--text-muted); }
+
+/* --- 22 Languages & Q&A --- */
+.lang-pills-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.chip-btn {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chip-btn.active-lang-pill {
+  background: var(--navy-900);
+  color: #ffffff;
+  border-color: var(--navy-900);
+}
+
+.localized-guide-box {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px;
+}
+
+.guide-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.guide-header h3 { font-size: 16px; color: var(--primary); }
+.localized-para { font-size: 14px; margin-bottom: 14px; }
+.localized-cards { display: flex; flex-direction: column; gap: 10px; }
+
+.loc-mini-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+}
+
+.loc-mini-card strong { display: block; font-size: 12.5px; color: var(--teal); margin-bottom: 4px; }
+.loc-mini-card p { font-size: 13px; color: var(--text-muted); }
+
+.qa-assistant-box {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px;
+}
+
+.qa-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.qa-hint { font-size: 12.5px; color: var(--text-light); margin-bottom: 10px; }
+.quick-prompts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+
+.qa-chat-log {
+  flex: 1;
+  min-height: 210px;
+  max-height: 270px;
+  overflow-y: auto;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.qa-input-row { display: flex; gap: 8px; }
+.qa-input-row input {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+}
+
+.mic-listening-active {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  border-color: #ef4444 !important;
+  animation: pulseBeat 1s infinite;
+}
+
+.mic-live-banner {
+  background: #eff6ff;
+  border: 1px solid #93c5fd;
+  color: #1e40af;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.google-med-link, .google-med-link-light {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.google-med-link {
+  background: rgba(37, 99, 235, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #38bdf8;
+}
+
+.google-med-link-light {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+}
+
+/* --- Kaggle Metrics & Tables --- */
+.kaggle-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.kaggle-stat-box {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.kaggle-stat-box span { display: block; font-size: 0.72rem; color: #64748b; font-weight: 600; }
+.kaggle-stat-box strong { font-size: 1.02rem; color: #0f172a; }
+
+.table-responsive { overflow-x: auto; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th, .data-table td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); }
+.data-table th { background: var(--surface-subtle); font-weight: 700; }
+
+.eval-plot-img {
+  width: 100%;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  margin-top: 10px;
+}
+
+/* --- Floating Voice AI --- */
+.voice-ai-fab {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  z-index: 9000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.voice-ai-panel {
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #38bdf8;
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.45);
+}
+
+.voice-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #1e293b;
+  padding-bottom: 8px;
+}
+
+.voice-status-badge { font-size: 0.74rem; color: #38bdf8; font-weight: 600; }
+
+.voice-transcript-box {
+  background: #1e293b;
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 0.82rem;
+  min-height: 85px;
+  max-height: 190px;
+  overflow-y: auto;
+  margin-bottom: 10px;
+  line-height: 1.45;
+}
+
+.voice-controls-row { display: flex; gap: 8px; }
+
+.btn-mic-action {
+  flex: 1;
+  background: linear-gradient(135deg, #2563eb, #0ea5e9);
+  color: #fff;
+  border: none;
+  border-radius: 9px;
+  padding: 9px;
+  font-weight: 600;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.btn-mic-secondary { background: #0ea5e9; }
+
+.btn-mic-action.listening {
+  background: linear-gradient(135deg, #dc2626, #f43f5e);
+  animation: pulseBeat 1s infinite;
+}
+
+.btn-stop-speak {
+  background: #dc2626;
+  color: #ffffff;
+  border: none;
+  border-radius: 9px;
+  padding: 9px 12px;
+  font-weight: 600;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.voice-fab-trigger {
+  background: linear-gradient(135deg, #2563eb, #0ea5e9);
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 12px 18px;
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+  box-shadow: 0 10px 25px rgba(37, 99, 235, 0.45);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* --- Footer --- */
+.footer {
+  background: var(--navy-900);
+  color: #94a3b8;
+  padding: 28px 0;
+  font-size: 13px;
+}
+
+.footer-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.footer strong { color: #fff; }
+
+@media (max-width: 960px) {
+  .hero-grid, .two-col-grid { grid-template-columns: 1fr; }
+  .nav-links { display: none; }
 }
